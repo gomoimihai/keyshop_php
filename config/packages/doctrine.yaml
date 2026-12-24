@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        # Doctrine's query log includes parameter values, and one day those will be game keys.
+        logging: false
+        options:
+            !php/const PDO::ATTR_TIMEOUT: 2 # seconds to connect
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test'

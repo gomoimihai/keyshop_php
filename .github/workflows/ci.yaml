@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The container user must match the runner's user to write to the checkout.
+      - run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+      - run: make up
+      - run: make check
+      - if: failure()
+        run: docker compose logs

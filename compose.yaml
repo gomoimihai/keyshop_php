@@ -1,0 +1,68 @@
+name: keyshop
+
+x-php: &php
+  image: keyshop-php
+  build:
+    context: docker/php
+    args:
+      APP_UID: ${APP_UID:-1000}
+  volumes:
+    - .:/app
+
+services:
+  # Installs dependencies into the bind mount, then exits.
+  setup:
+    <<: *php
+    command: composer install --no-interaction --no-progress
+    mem_limit: 1g
+
+  api:
+    <<: *php
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 768m
+
+  nginx:
+    image: nginx:stable-alpine
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 64m
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: keyshop
+      POSTGRES_PASSWORD: keyshop
+      POSTGRES_DB: keyshop
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # -h forces TCP: the temporary server used during initialisation only has a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "keyshop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 128m
+
+volumes:
+  postgres-data:

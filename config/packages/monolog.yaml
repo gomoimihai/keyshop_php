@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../schema.json
+monolog:
+    channels:
+        - deprecation
+
+# Containers log to stderr, and Docker collects it.
+when@dev:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: 'php://stderr'
+                level: info
+                channels: ['!event', '!deprecation']
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: '%kernel.logs_dir%/%kernel.environment%.log'
+                level: debug
+
+when@prod:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: 'php://stderr'
+                level: info
+                formatter: monolog.formatter.json
+                channels: ['!event', '!deprecation']

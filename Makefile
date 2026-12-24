@@ -1,0 +1,38 @@
+.DEFAULT_GOAL := help
+# Runs in the api container, so the stack must be up (make up).
+RUN := docker compose exec -T api
+
+.PHONY: help up down test test-unit test-integration stan cs cs-check check sh
+
+help: ## List the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
+
+up: ## Start everything and wait until it is healthy
+	docker compose up --build --wait
+
+down: ## Stop everything, keep the data
+	docker compose down
+
+test: ## Run all tests
+	$(RUN) vendor/bin/phpunit
+
+test-unit: ## Run the unit tests
+	$(RUN) vendor/bin/phpunit --testsuite unit
+
+test-integration: ## Run the integration tests
+	$(RUN) vendor/bin/phpunit --testsuite integration
+
+stan: ## Run PHPStan. It reads Symfony's compiled container, so build that first
+	$(RUN) sh -c 'bin/console cache:warmup --quiet && vendor/bin/phpstan analyse --memory-limit=512M --no-progress'
+
+cs: ## Fix formatting
+	$(RUN) vendor/bin/php-cs-fixer fix
+
+cs-check: ## Check formatting without changing files
+	$(RUN) vendor/bin/php-cs-fixer fix --dry-run --diff --show-progress=none
+
+check: ## Run everything CI runs, in parallel
+	@$(MAKE) --no-print-directory -j3 cs-check stan test
+
+sh: ## Open a shell in the PHP container
+	docker compose exec api sh
