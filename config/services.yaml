@@ -20,6 +20,12 @@ services:
     # Everything that asks for a PaymentGateway gets the one inside the circuit breaker.
     App\Application\Port\PaymentGateway: '@App\Infrastructure\Payment\HttpPaymentGateway'
 
+    # These also report what happens to the visualizer. See the decorators in ProcessEvents.
+    App\Application\Port\LicenseKeyRepository: '@App\Infrastructure\Doctrine\DoctrineLicenseKeyRepository'
+    App\Application\Port\OrderRequestStore: '@App\Infrastructure\Doctrine\DbalOrderRequestStore'
+    App\Application\Port\PurchaseStarter: '@App\Infrastructure\Temporal\TemporalPurchaseStarter'
+    App\Infrastructure\CircuitBreaker\CircuitStorage: '@App\Infrastructure\CircuitBreaker\RedisCircuitStorage'
+
     Temporal\Client\WorkflowClientInterface:
         factory: ['App\Infrastructure\Temporal\WorkflowClientFactory', 'create']
         arguments: ['%env(TEMPORAL_ADDRESS)%']

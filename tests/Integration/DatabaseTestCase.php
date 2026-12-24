@@ -25,7 +25,7 @@ abstract class DatabaseTestCase extends WebTestCase
     protected function resetDatabase(): void
     {
         $this->connection()->executeStatement(
-            'TRUNCATE games, orders, license_keys, order_requests, game_view, order_view, messenger_messages',
+            'TRUNCATE games, orders, license_keys, order_requests, game_view, order_view, process_events, messenger_messages',
         );
     }
 

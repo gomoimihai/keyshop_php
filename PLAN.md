@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 5 done**, waiting for "next".
+Status: **phase 6 done**, waiting for "next".
 
 ## Versions
 
@@ -36,7 +36,9 @@ seconds. The cost: Alpine can trail by a PHP patch release (8.5.13 today, agains
 | `payment` | Fake payment provider, plain PHP and SQLite | |
 | `setup` | One-shot: `composer install`, then exits | An `npm ci` step |
 | `migrate` | One-shot: migrations and seed, then exits | |
-| `mercure`, `ui`, `worker-watch` | Visualizer (phase 6) | |
+| `mercure` | Holds the browsers' live connections | A separate socket server |
+| `ui` | nginx with the built page. Passes `/api` and the live events on | |
+| `worker-watch` | Reports when the worker stops or starts | |
 
 ## Code layout
 
@@ -170,6 +172,12 @@ every activity, so the steps do not contain visualizer code.
   itself, so `worker-watch` polls RoadRunner's health endpoint and emits on change
 - `orderId` is null for breaker and worker events, which belong to no single order
 
+**Strategies panel** (added after the first version). Nine cards name the patterns at work and
+light up on proof from the backend. See `docs/phase-6.md` for what counts as proof.
+
+**Offline version** for GitHub Pages: the same page, replaying recorded purchases. See
+`docs/phase-6.md`.
+
 **Demo controls.** `/dev/*` routes are only registered when `DEMO_CONTROLS_ENABLED=1`. The
 scenario is global to the provider, so two people demoing at once affect each other.
 
@@ -216,7 +224,7 @@ being undone.
 |---|---|
 | Temporal's time-skipping test server does not run on Alpine (confirmed) | Run it in a small Debian container, used only by tests. Works |
 | Worker state leaks between activities (long-lived process) | Reset Doctrine's entity manager after each activity |
-| RoadRunner's health endpoint may not reflect the Temporal connection | Verify early in phase 6. Fallback: ask Temporal for active pollers, which reacts more slowly |
+| RoadRunner's health endpoint may not reflect the Temporal connection | Confirmed: it stays healthy when Temporal is gone. So it only shows whether the worker process runs, which is what the scene needs |
 | The full stack needs memory on an 8 GB Docker VM | Set memory limits per container |
 
 ## Defaults (approved)

@@ -13,6 +13,10 @@ temporal:
     # Each PHP process runs one activity at a time.
     num_workers: 4
 
+# Asked by the worker-watch container.
+status:
+  address: 0.0.0.0:2114
+
 logs:
   mode: production
   level: info

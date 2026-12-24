@@ -85,7 +85,10 @@ if ('error' === $outcome) {
 $isRepeat = null !== $ledger->find($key);
 $charge = $ledger->record($key, 'declined' === $outcome ? 'declined' : 'succeeded', $amountCents);
 
-if (!$isRepeat) {
+if ($isRepeat) {
+    // Tells the caller that nothing was charged this time. Stripe uses the same header.
+    header('Idempotent-Replayed: true');
+} else {
     // The money has already moved. Only the answer is late.
     usleep(1000 * match ($outcome) {
         'slow' => $config->slowMs,

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Direction A: control room</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap"><link rel="stylesheet" href="mock.css">
+<style>
+:root{--font:Barlow;--bg:#13211f;--raise:#1c2e2b;--line:#33504b;--ink:#eaf3ef;--dim:#9db5ae;--go:#7fdcc0;--retry:#f2b95c;--fail:#ff8170;--undo:#b9a6ff;--r:8px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px}
+header{padding:16px 20px 0;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;grid-column:1}
+#scene{grid-column:1;padding:0 8px}
+aside{grid-column:2;grid-row:1/4;background:var(--raise);padding:20px;display:grid;gap:18px;align-content:start}
+li{display:grid;grid-template-columns:26px 1fr auto;gap:2px 8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+li span:nth-child(3){color:var(--dim)}li small{grid-column:2;font-size:14px;color:var(--k)}
+.dock{grid-column:1;padding:14px 20px 20px;display:grid;gap:10px;border-top:1px solid var(--line)}
+#offline,#speed{color:var(--dim);font-size:15px}
+@media(max-width:900px){main{display:block}}
+</style></head><body><div class="moments row" id="moments"></div>
+<main><header><h1>keyshop control room</h1><p class="badge k-go">● Live</p></header>
+<div id="scene"></div>
+<aside><h2>Now</h2><p class="now" id="now"></p><p><a class="code" href="#">Show code: PurchaseWorkflow.php</a></p><h2>Order 5b21b419</h2><ol id="log"></ol></aside>
+<div class="dock"><h2>What should happen to the next purchase?</h2><div class="row" id="controls"></div><div class="row" id="extra"></div><div class="row" id="speed"></div><p id="offline"></p></div></main>
+<script src="mock.js"></script><script>
+const WIDE={w:880,h:540,buyer:[75,270],api:[215,270],temporal:[420,270],orders:[640,85],inventory:[790,205],payment:[770,395],delivery:[500,468],read:[300,85]}
+const TALL={w:390,h:600,buyer:[52,250],api:[52,390],temporal:[180,300],orders:[320,80],inventory:[338,215],payment:[325,400],delivery:[180,510],read:[90,80]}
+start((m,small)=>{const P=small?TALL:WIDE,r=small?27:34,R=small?40:58
+ const line=(a,b,on)=>`<path d="M${P[a]}L${P[b]}" stroke="${on||'var(--line)'}" stroke-width="${on?3:2}"/>`
+ const colour=n=>m.active===n?`var(--${m.kind})`:m.done.includes(n)?'var(--go)':''
+ const [a,b,t]=m.at,x=P[a][0]+(P[b][0]-P[a][0])*t,y=P[a][1]+(P[b][1]-P[a][1])*t
+ let s=defs
+ // Range rings, as on a radar: Temporal is the centre that directs every step.
+ for(const k of[1,2,3])s+=`<circle cx="${P.temporal[0]}" cy="${P.temporal[1]}" r="${k*(small?85:125)}" fill="none" stroke="var(--line)" opacity="${.75-k*.17}"/>`
+ s+=line('buyer','api','var(--go)')+line('api','temporal','var(--go)')
+ for(const n of['orders','inventory','payment','delivery'])s+=line('temporal',n,colour(n))
+ s+=`<g stroke-dasharray="5 7">${line('orders','read',m.lag&&'var(--go)')}${line('read','api')}</g>`
+ for(const n of Object.keys(NAMES)){const[cx,cy]=P[n],q=n==='temporal'?R:r,bad=m.failed===n,c=bad?'var(--fail)':n==='temporal'&&m.worker===false?'var(--dim)':['buyer','api','temporal'].includes(n)?'var(--go)':colour(n)||(n==='read'&&m.lag?'var(--go)':'var(--line)')
+  s+=`<circle cx="${cx}" cy="${cy}" r="${q}" fill="var(--raise)" stroke="${c}" stroke-width="2.5"/><g color="var(--ink)">${icon(n,cx,cy,q/27)}</g><text x="${cx}" y="${cy+q+20}">${NAMES[n]}</text>`
+  const mark=bad?'✕':m.done.includes(n)?'✓':''
+  if(mark)s+=`<circle cx="${cx+q*.75}" cy="${cy-q*.75}" r="12" fill="${bad?'var(--fail)':'var(--go)'}"/><text x="${cx+q*.75}" y="${cy-q*.75+5}" style="fill:var(--bg);font-size:14px">${mark}</text>`}
+ // The breaker is a switch in the line to the payment provider.
+ const at=k=>P.temporal.map((v,i)=>v+(P.payment[i]-v)*k),[p,q]=[at(small?.52:.6),at(small?.68:.7)],open=m.breaker==='open',c=open?'var(--fail)':'var(--dim)'
+ s+=`<path d="M${p}L${q}" stroke="var(--bg)" stroke-width="9"/><path d="M${p}L${open?[q[0]+4,q[1]-34]:q}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${c}"/><circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${c}"/><text class="sub" x="${p[0]-8}" y="${p[1]+36}">Breaker ${open?'open':'closed'}</text>`
+ if(m.at[2]<1&&m.at[2]>0)s+=token(x,y,m.kind);
+ const tx=small?195:P.temporal[0]+15,ty=small?575:P.temporal[1]-84
+ s+=pill(tx,ty,m.tag,m.kind)
+ $('scene').innerHTML=`<svg viewBox="0 0 ${P.w} ${P.h}" role="img" aria-label="${m.tag}">${s}</svg>`
+ $('log').innerHTML=m.rows.map(e=>`<li class="k-${e.kind}"><span class="badge">${MARK[e.kind]}</span><span>${e.name}</span><span>${ms(e.ms)}</span><small>${e.note}</small></li>`).join('')})
+</script></body></html>

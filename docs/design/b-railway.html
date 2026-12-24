@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Direction B: railway line</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&display=swap"><link rel="stylesheet" href="mock.css">
+<style>
+:root{--font:Overpass;--bg:#211d2b;--raise:#2c2739;--line:#4d4562;--ink:#f3eff8;--dim:#b3a9c4;--go:#8fcbff;--retry:#f5c451;--fail:#ff8577;--undo:#e59bea;--r:3px}
+header{padding:18px 24px 6px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+#speed{color:var(--dim);font-size:15px}
+#scene{background:var(--raise);padding:10px 12px;border-block:1px solid var(--line)}
+.under{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;padding:22px 24px}
+.under>div{display:grid;gap:14px;align-content:start}
+li{display:grid;grid-template-columns:150px 1fr 190px;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+li i{height:16px;border-radius:2px;background:var(--k);display:block}
+footer{padding:0 24px 24px;display:grid;gap:10px}#offline{color:var(--dim);font-size:15px}
+@media(max-width:900px){.under{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){li{grid-template-columns:1fr auto;gap:4px}li i{grid-column:1/3;grid-row:2;height:8px}}
+</style></head><body><div class="moments row" id="moments"></div>
+<header><h1>keyshop, line of purchase 5b21b419</h1><div class="row" id="speed"></div></header>
+<div id="scene"></div>
+<div class="under"><div><h2>Now</h2><p class="now" id="now"></p><p><a class="code" href="#">Show code: PurchaseWorkflow.php</a></p></div><div><h2>Time taken</h2><ol id="log"></ol></div></div>
+<footer><h2>What should happen to the next purchase?</h2><div class="row" id="controls"></div><div class="row" id="extra"></div><p id="offline"></p></footer>
+<script src="mock.js"></script><script>
+const LINE=['buyer','api','temporal','orders','inventory','payment','delivery'],UNDO={payment:'Refund',inventory:'Release key',orders:'Cancel order'}
+start((m,small)=>{const W=small?390:1240,H=small?690:370
+ const P=n=>{const i=LINE.indexOf(n);return n==='read'?(small?[318,150]:[430,52]):small?[62,45+i*96]:[75+i*182,165]}
+ const back=n=>{const[x,y]=P(n);return small?[235,y]:[x,280]}
+ const seg=(a,b,c,w=6)=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
+ let s=defs
+ const reached=Math.max(2,...m.done.map(n=>LINE.indexOf(n)),m.failed||m.active?LINE.indexOf(m.failed||m.active):0)
+ LINE.slice(1).forEach((n,i)=>s+=seg(P(LINE[i]),P(n),i+1<=reached?'var(--go)':'var(--line)'))
+ // The return track. It is always visible, because every step has its undo prepared in advance.
+ const undoing=m.kind==='undo'
+ s+=seg(P('payment'),back('payment'),undoing?'var(--undo)':'var(--line)',4)+seg(back('payment'),back('inventory'),undoing?'var(--undo)':'var(--line)',4)+seg(back('inventory'),back('orders'),'var(--line)',4)
+ for(const[n,t]of Object.entries(UNDO)){const[x,y]=back(n),d=m.undone?.includes(n),on=undoing&&m.active===n
+  s+=`<circle cx="${x}" cy="${y}" r="10" fill="${d?'var(--undo)':'var(--raise)'}" stroke="${d||on?'var(--undo)':'var(--line)'}" stroke-width="3"/><text x="${small?x+62:x}" y="${small?y+5:y+32}" class="${d||on?'':'sub'}">${d?'✓ ':''}${t}</text>`}
+ const o=P('orders'),a=P('api'),l=P('read')
+ s+=`<path d="M${o}L${l}L${a}" fill="none" stroke="${m.lag?'var(--go)':'var(--line)'}" stroke-width="3" stroke-dasharray="4 8"/>`
+ for(const n of[...LINE,'read']){const[x,y]=P(n),bad=m.failed===n,ok=m.done.includes(n)||LINE.indexOf(n)>=0&&LINE.indexOf(n)<3||n==='read'&&m.lag,off=n==='temporal'&&m.worker===false
+  const c=bad?'var(--fail)':off?'var(--dim)':m.active===n?`var(--${m.kind})`:ok?'var(--go)':'var(--line)'
+  s+=`<rect x="${x-26}" y="${y-26}" width="52" height="52" rx="4" fill="var(--bg)" stroke="${c}" stroke-width="3"/><g color="var(--ink)">${icon(n,x,y,1.05)}</g>`
+  s+=small?`<text x="${x+36}" y="${y+5}" style="text-anchor:${n==='read'?'middle':'start'}" ${n==='read'?`transform="translate(-36 38)"`:''}>${NAMES[n]}${bad?' ✕':''}</text>`:`<text x="${n==='read'?x+72:x}" y="${n==='read'?y+5:y-38}">${NAMES[n]}${bad?' ✕':m.done.includes(n)?' ✓':''}</text>`}
+ // The breaker works like a set of points in front of the payment station.
+ const i=P('inventory'),p=P('payment'),k=t=>[i[0]+(p[0]-i[0])*t,i[1]+(p[1]-i[1])*t],open=m.breaker==='open',c=open?'var(--fail)':'var(--dim)',u=k(.5),v=k(.68)
+ s+=seg(u,v,'var(--raise)',10)+seg(u,open?(small?[v[0]+30,v[1]-6]:[v[0]-6,v[1]-34]):v,c,6)+`<circle cx="${u[0]}" cy="${u[1]}" r="6" fill="${c}"/><circle cx="${v[0]}" cy="${v[1]}" r="6" fill="${c}"/><text class="sub" x="${small?u[0]+58:(u[0]+v[0])/2}" y="${small?u[1]+14:v[1]+30}">Breaker ${open?'open':'closed'}</text>`
+ let t=undoing?(small?[235,(back('payment')[1]+back('inventory')[1])/2]:[(back('payment')[0]+back('inventory')[0])/2,280]):m.worker===false?P('temporal'):m.lag?P('delivery'):k(m.kind==='go'?.84:.34)
+ if(m.worker!==false&&!m.lag)s+=token(...t,m.kind)
+ s+=small?pill(195,668,m.tag,m.kind):pill(Math.min(t[0],1120),undoing?t[1]-38:232,m.tag,m.kind)
+ $('scene').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.tag}">${s}</svg>`
+ const max=Math.max(...m.rows.map(e=>e.ms))
+ $('log').innerHTML=m.rows.map(e=>`<li class="k-${e.kind}"><span>${e.name}</span><i style="width:${Math.max(1.5,e.ms/max*100)}%"></i><span class="badge">${MARK[e.kind]} ${e.note}${e.ms?', '+ms(e.ms):''}</span></li>`).join('')})
+</script></body></html>

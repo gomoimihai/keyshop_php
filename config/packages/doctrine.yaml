@@ -1,13 +1,19 @@
 # yaml-language-server: $schema=../schema.json
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
-        # Doctrine's query log includes parameter values, and one day those will be game keys.
-        logging: false
-        # Tables without an entity. Without this, Doctrine would generate migrations to drop them.
-        schema_filter: '~^(?!(order_requests|game_view|order_view)$)~'
-        options:
-            !php/const PDO::ATTR_TIMEOUT: 2 # seconds to connect
+        default_connection: default
+        connections:
+            default: &connection
+                url: '%env(resolve:DATABASE_URL)%'
+                # Doctrine's query log includes parameter values, and those can be game keys.
+                logging: false
+                # Tables without an entity. Without this, Doctrine would generate migrations to
+                # drop them.
+                schema_filter: '~^(?!(order_requests|game_view|order_view|process_events)$)~'
+                options:
+                    !php/const PDO::ATTR_TIMEOUT: 2 # seconds to connect
+            # The same database, for the visualizer's events. See ProcessEventStore.
+            events: *connection
     orm:
         naming_strategy: doctrine.orm.naming_strategy.underscore
         validate_xml_mapping: true
@@ -22,4 +28,6 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            dbname_suffix: '_test'
+            connections:
+                default: { dbname_suffix: '_test' }
+                events: { dbname_suffix: '_test' }

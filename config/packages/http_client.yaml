@@ -6,3 +6,8 @@ http_client:
             # "timeout" only limits silence between bytes. "max_duration" limits the whole call.
             timeout: 3
             max_duration: 3
+        # Purchases wait while an event is published, so give up quickly.
+        mercure.client:
+            scope: '^%env(MERCURE_URL)%'
+            timeout: 0.5
+            max_duration: 0.5

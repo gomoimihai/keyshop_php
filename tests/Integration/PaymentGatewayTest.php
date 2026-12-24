@@ -61,8 +61,8 @@ final class PaymentGatewayTest extends TestCase
     {
         $orderId = $this->newOrderId();
 
-        $this->gateway()->charge($orderId, 1999);
-        $this->gateway()->charge($orderId, 1999);
+        self::assertFalse($this->gateway()->charge($orderId, 1999));
+        self::assertTrue($this->gateway()->charge($orderId, 1999), 'The provider says that it knew this charge.');
 
         self::assertSame(['status' => 'succeeded', 'amount_cents' => 1999], $this->chargeAtProvider($orderId));
     }
@@ -105,7 +105,7 @@ final class PaymentGatewayTest extends TestCase
         }
         self::assertSame('succeeded', $this->chargeAtProvider($orderId)['status'] ?? null, 'The money has moved, but we do not know it.');
 
-        $this->gateway()->charge($orderId, 1999);
+        self::assertTrue($this->gateway()->charge($orderId, 1999));
     }
 
     public function testRefundingTwiceIsHarmless(): void

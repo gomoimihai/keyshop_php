@@ -42,7 +42,7 @@ final readonly class ReserveKeyHandler
         // Before touching the stock, so that a cancelled order never takes a key.
         $order->markReserved();
 
-        $key = $this->keys->lockAvailable($order->game) ?? throw OutOfStock::forGame($order->game->id);
+        $key = $this->keys->lockAvailable($order) ?? throw OutOfStock::forGame($order->game->id);
         $key->reserveFor($order);
 
         $this->eventBus->dispatch(new OrderChanged($order->id));

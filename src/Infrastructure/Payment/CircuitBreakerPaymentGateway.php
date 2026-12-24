@@ -24,24 +24,28 @@ final readonly class CircuitBreakerPaymentGateway implements PaymentGateway
     ) {
     }
 
-    public function charge(string $orderId, int $amountCents): void
+    public function charge(string $orderId, int $amountCents): bool
     {
-        $this->protect(fn () => $this->inner->charge($orderId, $amountCents));
+        return $this->protect(fn () => $this->inner->charge($orderId, $amountCents));
     }
 
     public function refund(string $orderId): void
     {
-        $this->protect(fn () => $this->inner->refund($orderId));
+        $this->protect(function () use ($orderId): void { $this->inner->refund($orderId); });
     }
 
     /**
-     * @param \Closure(): void $call
+     * @template T
+     *
+     * @param \Closure(): T $call
+     *
+     * @return T
      */
-    private function protect(\Closure $call): void
+    private function protect(\Closure $call): mixed
     {
         try {
             // Only "unavailable" counts against the provider. A declined card is a correct answer.
-            $this->circuitBreaker->call($call, static fn (\Throwable $e): bool => $e instanceof PaymentUnavailable);
+            return $this->circuitBreaker->call($call, static fn (\Throwable $e): bool => $e instanceof PaymentUnavailable);
         } catch (CircuitOpen $e) {
             throw new PaymentUnavailable('Not called: the payment provider is failing.', $e->retryAfterMs, $e);
         }

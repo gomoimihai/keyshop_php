@@ -66,7 +66,7 @@ final readonly class DefaultPurchaseActivities implements PurchaseActivities
      * Where the circuit breaker and Temporal's retries meet: while the circuit is open, trying
      * again is pointless, so Temporal is told to wait until the next probe is allowed.
      *
-     * @param \Closure(): void $call
+     * @param \Closure(): mixed $call
      */
     private function pay(\Closure $call): void
     {

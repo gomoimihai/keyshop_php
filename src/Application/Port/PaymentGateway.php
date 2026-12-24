@@ -14,11 +14,13 @@ use App\Application\Exception\PaymentUnavailable;
 interface PaymentGateway
 {
     /**
+     * @return bool true if the provider knew this charge already and only repeated its answer
+     *
      * @throws CardDeclined
      * @throws PaymentRejected
      * @throws PaymentUnavailable
      */
-    public function charge(string $orderId, int $amountCents): void;
+    public function charge(string $orderId, int $amountCents): bool;
 
     /**
      * Also safe if the order was never charged: a later charge is then refused.

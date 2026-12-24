@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Overpass Variable', system-ui, sans-serif;
+  --font-mono: 'Overpass Mono Variable', ui-monospace, monospace;
+  /* From the back to the front: page, stage, surfaces that can be pressed. */
+  --color-ground: #15121c;
+  --color-raise: #1d1927;
+  --color-lift: #2a2437;
+  --color-line: #443b57;
+  --color-ink: #f6f2fb;
+  --color-dim: #b5abc6;
+  /* One accent, and one colour each for retry, failure and undo. */
+  --color-go: #8fcbff;
+  --color-retry: #f5c451;
+  --color-fail: #ff8577;
+  --color-undo: #e59bea;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    @apply motion-safe:scroll-smooth;
+  }
+  body {
+    @apply bg-ground text-ink font-sans overflow-x-clip text-[15px] leading-normal;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: wait;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-go;
+  }
+  svg text {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-ink);
+    /* A border in the background colour, so that lines never cross out a label. */
+    paint-order: stroke;
+    stroke: var(--color-raise);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-md bg-lift px-3.5 text-sm font-semibold transition-colors
+      hover:bg-line disabled:opacity-60;
+  }
+  .heading {
+    @apply text-lg font-bold;
+  }
+  .page {
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6;
+  }
+  .stage {
+    background-color: var(--color-raise);
+    background-image: radial-gradient(color-mix(in srgb, var(--color-line) 60%, transparent) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+    background-position: center;
+  }
+}

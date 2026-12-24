@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+mercure:
+    hubs:
+        default:
+            url: '%env(MERCURE_URL)%'
+            http_client: mercure.client
+            jwt:
+                secret: '%env(MERCURE_JWT_SECRET)%'
+                publish: '*'
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'
+                    sub: keyshop
+                    client_id: keyshop

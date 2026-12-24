@@ -42,13 +42,17 @@ the phase shown. They run inside the `api` container, so start the stack first w
 | `make migration` / `make schema` | Generate a migration / check that mapping and database agree | 2 |
 | `make check` | Everything CI runs for PHP | 1 |
 | `make sh` | Shell in the PHP container | 1 |
-| `make ui-check` / `make e2e` | UI lint, types and unit tests / Playwright | 6 |
+| `make ui-check` / `make e2e` | UI lint, types and unit tests / Playwright, against the running stack | 6 |
 
 Limit memory and parallelism in Docker builds: do not compile `ext-grpc` from source
 (see `PLAN.md`, "Versions").
 
-After changing PHP code that the worker runs, restart it: `docker compose restart worker`. Unlike
-FPM, it keeps the old code in memory. Temporal's web UI is on `localhost:8233`.
+After changing PHP code that a long-running process uses, restart it:
+`docker compose restart worker projector worker-watch`. Unlike FPM, they keep the old code in memory. Temporal's web UI is on `localhost:8233`.
+
+The visualizer is on `localhost:5173` (`UI_PORT`). After a UI change: `docker compose up -d --build ui`,
+or run `npm run dev` in `ui/` for a dev server on `localhost:5174` that uses the running stack.
+`DEMO_CONTROLS_ENABLED` is 1 in `.env.dev`. Turn it off in `.env.local`, not in `compose.yaml`.
 
 Pass `CarbonInterval::milliseconds(...)` to Temporal only with `->cascade()`: SDK 2.22 otherwise
 counts everything above a second twice.
@@ -91,5 +95,6 @@ The fake payment provider listens on `localhost:8081`. Change its behaviour with
 **Process events (visualizer)**
 - Emitted from activities and other backend code, never from workflow code.
 - A failure to store or publish one never breaks a purchase.
-- The UI never simulates progress. Every animation comes from a real event.
+- The UI never simulates progress. Every animation comes from a real event. The offline version
+  replays recordings of real events (`npm run record` in `ui/`), and says that it does.
 - Scenario controls exist only when `DEMO_CONTROLS_ENABLED=1`.

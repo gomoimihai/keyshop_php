@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Temporal;
 
+use App\Infrastructure\ProcessEvents\ReportActivities;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Service\ResetInterface;
+use Temporal\Interceptor\SimplePipelineProvider;
 use Temporal\WorkerFactory;
 
 /**
@@ -20,6 +22,7 @@ final readonly class TemporalWorkerCommand
 {
     public function __construct(
         private DefaultPurchaseActivities $activities,
+        private ReportActivities $reportActivities,
         #[Autowire(service: 'services_resetter')]
         private ResetInterface $services,
         private Connection $connection,
@@ -31,7 +34,8 @@ final readonly class TemporalWorkerCommand
     {
         $factory = WorkerFactory::create();
 
-        $factory->newWorker(TemporalPurchaseStarter::TASK_QUEUE, logger: $this->logger)
+        $interceptors = new SimplePipelineProvider([$this->reportActivities]);
+        $factory->newWorker(TemporalPurchaseStarter::TASK_QUEUE, interceptorProvider: $interceptors, logger: $this->logger)
             ->registerWorkflowTypes(PurchaseWorkflow::class)
             ->registerActivityImplementations($this->activities)
             ->registerActivityFinalizer($this->cleanUp(...));

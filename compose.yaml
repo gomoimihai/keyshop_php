@@ -63,6 +63,32 @@ services:
       payment: { condition: service_healthy }
     mem_limit: 768m
 
+  # Tells the visualizer when the worker starts or stops.
+  worker-watch:
+    <<: *php
+    command: bin/console app:watch-worker
+    # PHP as the first process of a container ignores "stop". This puts a small init in front.
+    init: true
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 128m
+
+  # Holds the open connections of the browsers, which PHP-FPM cannot do cheaply. PHP sends it
+  # one short request per event.
+  mercure:
+    image: dunglas/mercure:v1.1.10
+    environment:
+      SERVER_NAME: ":80"
+      MERCURE_TRUSTED_ISSUERS: https://keyshop.example
+      MERCURE_PUBLISHER_JWT_KEY: local-development-secret-with-at-least-32-bytes
+      MERCURE_SUBSCRIBER_JWT_KEY: local-development-secret-with-at-least-32-bytes
+      # No history in the hub, because the events are in Postgres.
+      MERCURE_EXTRA_DIRECTIVES: |
+        anonymous
+        transport local
+    mem_limit: 128m
+
   # A single-process development server. Production needs a real cluster or Temporal Cloud.
   temporal:
     image: temporalio/temporal:1.11.0
@@ -100,6 +126,34 @@ services:
       timeout: 5s
       retries: 12
     mem_limit: 64m
+
+  # The visualizer. Also passes /api and the live events on, so the browser sees one address.
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    ports:
+      - "127.0.0.1:${UI_PORT:-5173}:80"
+    depends_on:
+      nginx: { condition: service_healthy }
+      mercure: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 64m
+
+  # A real browser against the running stack. Started by "make e2e".
+  e2e:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+      target: e2e
+    profiles: [test]
+    # Chromium needs more shared memory than Docker's default.
+    ipc: host
+    mem_limit: 1g
 
   # Plays the role of an external company: it only sees its own folder and has its own data.
   payment:

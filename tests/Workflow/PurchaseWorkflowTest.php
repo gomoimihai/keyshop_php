@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Workflow;
 
+use App\Infrastructure\ProcessEvents\ProcessEventStore;
+use App\Infrastructure\ProcessEvents\ReportActivities;
 use App\Infrastructure\Temporal\PurchaseInput;
 use App\Infrastructure\Temporal\PurchaseWorkflow;
 use App\Infrastructure\Temporal\TemporalPurchaseStarter;
-use PHPUnit\Framework\TestCase;
+use App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Uid\Uuid;
 use Temporal\Api\Enums\V1\EventType;
 use Temporal\Api\History\V1\HistoryEvent;
 use Temporal\Client\GRPC\ServiceClient;
@@ -20,7 +24,7 @@ use Temporal\Workflow\WorkflowRunInterface;
 /**
  * Runs the real workflow on Temporal's test server, which skips the time between retries.
  */
-final class PurchaseWorkflowTest extends TestCase
+final class PurchaseWorkflowTest extends KernelTestCase
 {
     private static Process $worker;
     private static WorkflowClient $client;
@@ -41,7 +45,7 @@ final class PurchaseWorkflowTest extends TestCase
         self::$worker = new Process(
             ['rr', 'serve', '-c', 'tests/Workflow/.rr.yaml'],
             \dirname(__DIR__, 2),
-            ['TEMPORAL_ADDRESS' => $address],
+            ['TEMPORAL_ADDRESS' => $address, 'APP_ENV' => 'test', 'KERNEL_CLASS' => Kernel::class],
             timeout: null,
         );
         self::$worker->start();
@@ -62,7 +66,7 @@ final class PurchaseWorkflowTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->orderId = 'order-'.bin2hex(random_bytes(6));
+        $this->orderId = Uuid::v4()->toString();
     }
 
     public function testHappyPath(): void
@@ -165,6 +169,28 @@ final class PurchaseWorkflowTest extends TestCase
         self::assertEqualsWithDelta(7.5, $charge['started'] - $charge['scheduled'], 1);
     }
 
+    public function testEveryStepIsReportedInOrderEvenThoughTheHubIsDown(): void
+    {
+        self::assertSame('completed', $this->purchase());
+
+        $events = self::getContainer()->get(ProcessEventStore::class)->ofOrder($this->orderId);
+        self::assertSame([
+            '1 workflow.started',
+            '2 step.started createOrder',
+            '3 step.succeeded createOrder',
+            '4 step.started reserveKey',
+            '5 step.succeeded reserveKey',
+            '6 step.started charge',
+            '7 step.succeeded charge',
+            '8 step.started completeOrder',
+            '9 step.succeeded completeOrder',
+            '10 workflow.completed',
+        ], array_map(
+            static fn (array $event): string => rtrim($event['sequence'].' '.$event['type'].' '.$event['step']),
+            $events,
+        ));
+    }
+
     public function testStartingTheSameOrderAgainNeverRunsASecondPurchase(): void
     {
         $starter = new TemporalPurchaseStarter(self::$client);
@@ -237,6 +263,11 @@ final class PurchaseWorkflowTest extends TestCase
         }
 
         self::fail('The activity did not run.');
+    }
+
+    public static function reportActivities(): ReportActivities
+    {
+        return self::getContainer()->get(ReportActivities::class);
     }
 
     public static function redis(): \Redis

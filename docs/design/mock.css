@@ -1,0 +1,25 @@
+/* Shared by both mock-ups: only what does not differ between the two directions. */
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font),system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0;padding:0}
+h1{font-size:22px;line-height:1.1}
+h2{font-size:15px;font-weight:600;color:var(--dim)}
+button,a.code{font:inherit;font-size:15px;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:var(--r);min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--bg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.moments{background:var(--ink);color:var(--bg);padding:8px 20px;font-size:14px}
+.moments button{min-height:36px;padding:4px 12px;font-size:14px;background:none;color:inherit;border-color:transparent}
+.moments button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+svg{display:block;width:100%;height:auto}
+svg text{font:600 15px var(--font),system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+svg .sub{font-weight:400;font-size:13.5px;fill:var(--dim)}
+.now{font-size:19px;line-height:1.4}
+a.code{display:inline-flex;align-items:center;text-decoration:none;overflow-wrap:anywhere}
+.k-go{--k:var(--go)}.k-retry{--k:var(--retry)}.k-fail{--k:var(--fail)}.k-undo{--k:var(--undo)}.k-wait{--k:var(--dim)}
+.badge{color:var(--k);font-size:14px;font-weight:600;white-space:nowrap}
+ol{list-style:none}
+code{font-size:14px;overflow-wrap:anywhere}
+.off{border:1px dashed var(--retry);border-radius:var(--r);padding:10px 14px;font-size:15px}

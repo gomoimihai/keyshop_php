@@ -6,6 +6,9 @@ namespace App\Infrastructure\ReadModel;
 
 use App\Domain\Event\OrderChanged;
 use App\Domain\Event\StockChanged;
+use App\Infrastructure\ProcessEvents\ProcessEvent;
+use App\Infrastructure\ProcessEvents\ProcessEvents;
+use App\Infrastructure\ProcessEvents\ProcessEventType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -15,7 +18,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  */
 final readonly class ReadModelProjector
 {
-    public function __construct(private Connection $connection)
+    public function __construct(private Connection $connection, private ProcessEvents $processEvents)
     {
     }
 
@@ -38,11 +41,19 @@ final readonly class ReadModelProjector
     #[AsMessageHandler(bus: 'event.bus')]
     public function onOrderChanged(OrderChanged $event): void
     {
+        // Only a committed message can arrive here, and it was committed together with its change.
+        $this->processEvents->report(ProcessEvent::ofPurchase(ProcessEventType::OutboxDelivered, $event->orderId));
+
         $this->refresh($event->orderId, <<<'SQL'
             INSERT INTO order_view (id, game_id, status, price_cents)
             SELECT id, game_id, status, price_cents FROM orders WHERE id = :id
             ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status
             SQL);
+
+        $status = $this->connection->fetchOne('SELECT status FROM order_view WHERE id = ?', [$event->orderId]);
+        if (\is_string($status)) {
+            $this->processEvents->report(ProcessEvent::readModelUpdated($event->orderId, $status));
+        }
     }
 
     private function refresh(string $id, string $sql): void

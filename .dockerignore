@@ -1,0 +1,9 @@
+# Only for ui/Dockerfile. The other images use their own folder as the build context.
+*
+!ui
+!src
+!config/packages/messenger.yaml
+ui/node_modules
+ui/dist
+ui/dist-offline
+ui/test-results
