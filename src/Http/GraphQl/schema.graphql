@@ -1,0 +1,33 @@
+type Query {
+  "All games. The stock is a hint and may be a moment old."
+  games: [Game!]!
+  "One order, or null if it does not exist."
+  order(id: ID!): Order
+}
+
+type Game {
+  id: ID!
+  title: String!
+  priceCents: Int!
+  availableStock: Int!
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+  "Null until the order has reached the read model."
+  priceCents: Int
+  "Null until the order has reached the read model."
+  game: Game
+  "The game key. Null until the order is completed."
+  key: String
+}
+
+enum OrderStatus {
+  ACCEPTED
+  PENDING
+  RESERVED
+  COMPLETED
+  CANCELLING
+  CANCELLED
+}

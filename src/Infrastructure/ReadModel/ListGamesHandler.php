@@ -6,6 +6,7 @@ namespace App\Infrastructure\ReadModel;
 
 use App\Application\Query\GameListing;
 use App\Application\Query\ListGames;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -26,7 +27,11 @@ final readonly class ListGamesHandler
     {
         /** @var list<array{id: string, title: string, price_cents: int, available_stock: int}> $rows */
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT id, title, price_cents, available_stock FROM game_view ORDER BY title',
+            'SELECT id, title, price_cents, available_stock FROM game_view'
+                .(null === $query->ids ? '' : ' WHERE id IN (?)')
+                .' ORDER BY title',
+            null === $query->ids ? [] : [$query->ids],
+            null === $query->ids ? [] : [ArrayParameterType::STRING],
         );
 
         return array_map(

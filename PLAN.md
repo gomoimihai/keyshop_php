@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 6 done**, waiting for "next".
+Status: **phase 7 done**. This was the last planned phase.
 
 ## Versions
 
@@ -38,6 +38,7 @@ seconds. The cost: Alpine can trail by a PHP patch release (8.5.13 today, agains
 | `migrate` | One-shot: migrations and seed, then exits | |
 | `mercure` | Holds the browsers' live connections | A separate socket server |
 | `ui` | nginx with the built page. Passes `/api` and the live events on | |
+| `prometheus` | Reads `/metrics` and checks the alert rules | |
 | `worker-watch` | Reports when the worker stops or starts | |
 
 ## Code layout
@@ -49,6 +50,7 @@ src/Infrastructure/  Doctrine, Redis, payment client, Temporal, Mercure
 src/Http/            Controllers and request DTOs
 payment-provider/    The fake provider
 ui/                  The visualizer
+phpstan/             Our own static analysis rules
 ```
 
 Doctrine mapping lives outside the domain classes, in XML. Nest's TypeORM decorators put
@@ -216,7 +218,8 @@ a test shows that a purchase completes with Mercure down.
 **7. Failure tests, README, clean-up.** Kill the worker mid-purchase, provider outage and
 recovery, charged-but-timed-out, late steps after compensation. README with diagram, failure
 guide, trade-offs, production gaps, the AI-assistance statement, and the GIF of a payment
-being undone.
+being undone. Added for the job this project is for: our own PHPStan rules, Prometheus metrics
+with alerts, and GraphQL for reading. See `docs/phase-7.md`.
 
 ## Risks
 

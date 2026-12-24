@@ -15,6 +15,9 @@ services:
   # directory". Composer continues where it stopped.
   setup:
     <<: *php
+    environment:
+      # In the project folder, so that downloads survive this container and CI can keep them.
+      COMPOSER_CACHE_DIR: /app/var/composer-cache
     command: >
       sh -c "composer install --no-interaction --no-progress
       || composer install --no-interaction --no-progress"
@@ -92,7 +95,7 @@ services:
   # A single-process development server. Production needs a real cluster or Temporal Cloud.
   temporal:
     image: temporalio/temporal:1.11.0
-    command: server start-dev --ip 0.0.0.0 --db-filename /home/temporal/temporal.db --log-level warn
+    command: server start-dev --ip 0.0.0.0 --db-filename /home/temporal/temporal.db --log-level warn --namespace test
     ports:
       - "127.0.0.1:${TEMPORAL_UI_PORT:-8233}:8233"
     healthcheck:
@@ -126,6 +129,15 @@ services:
       timeout: 5s
       retries: 12
     mem_limit: 64m
+
+  # Reads /metrics every 5 seconds and checks the alert rules.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./docker/prometheus:/etc/prometheus:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    mem_limit: 256m
 
   # The visualizer. Also passes /api and the live events on, so the browser sees one address.
   ui:

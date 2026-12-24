@@ -37,6 +37,8 @@ the phase shown. They run inside the `api` container, so start the stack first w
 | `make up` / `make down` | Same, in the background / stop, keeping the data | 1 |
 | `make test` | All PHPUnit suites | 1 |
 | `make test-unit` / `make test-integration` / `make test-workflow` | One suite | 1 / 2 / 5 |
+| `make test-failure` | Kills the worker and breaks the provider during real purchases, about 1 minute | 7 |
+| `make alerts` | Tests the Prometheus alert rules | 7 |
 | `make stan` | PHPStan, max level | 1 |
 | `make cs` / `make cs-check` | Fix / check formatting | 1 |
 | `make migration` / `make schema` | Generate a migration / check that mapping and database agree | 2 |
@@ -57,6 +59,8 @@ or run `npm run dev` in `ui/` for a dev server on `localhost:5174` that uses the
 Pass `CarbonInterval::milliseconds(...)` to Temporal only with `->cascade()`: SDK 2.22 otherwise
 counts everything above a second twice.
 
+Prometheus is on `localhost:9090` (`PROMETHEUS_PORT`). The failure tests use Temporal's `test` namespace.
+
 The fake payment provider listens on `localhost:8081`. Change its behaviour with
 `curl -X PUT localhost:8081/config -d '{"rates":{"declined":100}}'`. Outcomes: `success`,
 `declined`, `error`, `slow`, `chargedTimeout`. The rates must add up to 100.
@@ -65,6 +69,7 @@ The fake payment provider listens on `localhost:8081`. Change its behaviour with
 
 - `declare(strict_types=1)` in every PHP file. PHPStan at max level, with no baseline.
 - Readonly DTOs, enums for statuses, thin controllers (parse, dispatch, respond).
+- Our own PHPStan rules are in `/phpstan`, their tests in `tests/PHPStan`.
 - `src/Domain` imports nothing from Symfony, Doctrine or Temporal.
 - Simplest solution that meets the requirement. No extra features, no auth, no event
   sourcing. The only UI is the visualizer in `/ui`.
@@ -91,6 +96,11 @@ The fake payment provider listens on `localhost:8081`. Change its behaviour with
 - Commands write to Postgres. Queries read the read model. Events update the read model.
 - The read model may be stale. Buying always re-checks real stock.
 - Domain events are dispatched inside the transaction that made the change.
+
+**Metrics and GraphQL**
+- Never use an order ID, an email or a key as a metric label.
+- A failure to count something never breaks a purchase.
+- GraphQL only reads, and only through the query bus.
 
 **Process events (visualizer)**
 - Emitted from activities and other backend code, never from workflow code.

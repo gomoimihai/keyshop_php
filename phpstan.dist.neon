@@ -6,6 +6,11 @@ includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
     - vendor/phpstan/phpstan-doctrine/rules.neon
 
+# Our own rules, for what a reviewer would otherwise have to notice.
+rules:
+    - App\PHPStan\ActivityLimitsRule
+    - App\PHPStan\DeterministicWorkflowRule
+
 parameters:
     level: max
     # Bounded, so that it fits in the container's memory limit.
@@ -13,9 +18,13 @@ parameters:
         maximumNumberOfProcesses: 4
     paths:
         - payment-provider
+        - phpstan
         - public
         - src
         - tests
+    excludePaths:
+        # Broken on purpose.
+        - tests/PHPStan/Fixtures
     ignoreErrors:
         # In a workflow, calling an activity returns a promise at once, whatever its interface
         # says, and "yield" waits for it. PHPStan only sees the interface, which says void.

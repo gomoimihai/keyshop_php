@@ -2,7 +2,7 @@
 # Runs in the api container, so the stack must be up (make up).
 RUN := docker compose exec -T api
 
-.PHONY: help up down test test-unit test-integration test-workflow temporal-test ui-check e2e stan cs cs-check schema migration check sh
+.PHONY: help up down test test-unit test-integration test-workflow test-failure alerts temporal-test ui-check e2e stan cs cs-check schema migration check sh
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
@@ -25,6 +25,9 @@ test-integration: ## Run the integration tests
 test-workflow: temporal-test ## Run the workflow tests, with real Temporal but without waiting times
 	$(RUN) vendor/bin/phpunit --testsuite workflow
 
+test-failure: ## Kill the worker and break the provider in the middle of real purchases (about 1 minute)
+	$(RUN) vendor/bin/phpunit --testsuite failure
+
 temporal-test:
 	docker compose --profile test up --build --wait temporal-test
 
@@ -43,8 +46,11 @@ schema: ## Check that the mapping and the migrated database agree
 migration: ## Generate a migration from mapping changes
 	$(RUN) bin/console doctrine:migrations:diff
 
+alerts: ## Test the Prometheus alert rules, with simulated time
+	docker compose exec -T prometheus promtool test rules /etc/prometheus/alerts.test.yml
+
 check: ## Run everything CI runs, in parallel
-	@$(MAKE) --no-print-directory -j4 cs-check stan schema test
+	@$(MAKE) --no-print-directory -j4 cs-check stan schema alerts test
 
 ui-check: ## Lint, types and unit tests of the UI
 	docker build --quiet --target check -f ui/Dockerfile .

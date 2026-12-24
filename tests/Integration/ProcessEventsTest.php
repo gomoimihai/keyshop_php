@@ -9,6 +9,7 @@ use App\Application\Command\PlaceOrder;
 use App\Application\Command\ReserveKey;
 use App\Application\Port\PaymentGateway;
 use App\Application\Port\PurchaseStarter;
+use App\Infrastructure\Metrics\PurchaseMetrics;
 use App\Infrastructure\ProcessEvents\ProcessEvent;
 use App\Infrastructure\ProcessEvents\ProcessEvents;
 use App\Infrastructure\ProcessEvents\ProcessEventStore;
@@ -31,7 +32,7 @@ final class ProcessEventsTest extends DatabaseTestCase
     {
         $hub = $this->createMock(HubInterface::class);
         $hub->expects(self::once())->method('publish');
-        $events = new ProcessEvents($this->store(), $hub, self::createStub(LoggerInterface::class));
+        $events = new ProcessEvents($this->store(), $hub, $this->metrics(), self::createStub(LoggerInterface::class));
         $orderId = Uuid::v4()->toString();
 
         $events->report(ProcessEvent::ofPurchase(ProcessEventType::StepStarted, $orderId, 'charge', 1));
@@ -48,7 +49,7 @@ final class ProcessEventsTest extends DatabaseTestCase
         $logger->expects(self::once())->method('error');
         $orderId = Uuid::v4()->toString();
 
-        new ProcessEvents($this->store(), $hub, $logger)
+        new ProcessEvents($this->store(), $hub, $this->metrics(), $logger)
             ->report(ProcessEvent::ofPurchase(ProcessEventType::WorkflowStarted, $orderId));
 
         self::assertCount(1, $this->store()->ofOrder($orderId));
@@ -60,7 +61,7 @@ final class ProcessEventsTest extends DatabaseTestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error');
 
-        new ProcessEvents(new ProcessEventStore($noDatabase), self::createStub(HubInterface::class), $logger)
+        new ProcessEvents(new ProcessEventStore($noDatabase), self::createStub(HubInterface::class), $this->metrics(), $logger)
             ->report(ProcessEvent::workerChanged('online'));
     }
 
@@ -128,6 +129,11 @@ final class ProcessEventsTest extends DatabaseTestCase
     private function types(string $orderId): array
     {
         return array_column($this->store()->ofOrder($orderId), 'type');
+    }
+
+    private function metrics(): PurchaseMetrics
+    {
+        return self::getContainer()->get(PurchaseMetrics::class);
     }
 
     private function store(): ProcessEventStore

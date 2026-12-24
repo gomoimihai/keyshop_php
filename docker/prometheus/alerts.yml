@@ -1,0 +1,38 @@
+# Each alert is about a buyer or about money, and says where to look first. Nothing sends them
+# anywhere yet: that needs an Alertmanager.
+groups:
+  - name: keyshop
+    rules:
+      - alert: KeyshopDown
+        expr: up{job="keyshop"} == 0
+        for: 1m
+        annotations:
+          summary: The API, Postgres or Redis does not answer. Start with GET /health.
+
+      - alert: PurchasesDoNotFinish
+        expr: sum(increase(keyshop_purchases_accepted_total[5m])) > 0 unless sum(increase(keyshop_purchases_finished_total[5m])) > 0
+        for: 2m
+        annotations:
+          summary: Buyers order, but no purchase ends. Is the worker running?
+
+      - alert: RefundsFail
+        expr: sum(increase(keyshop_step_failures_total{step="refund"}[5m])) > 3
+        annotations:
+          summary: Buyers wait for their money. Temporal keeps trying, so find out why it fails.
+
+      - alert: PaymentCircuitNotClosed
+        expr: keyshop_circuit_state{circuit="payment", state="closed"} == 0
+        for: 1m
+        annotations:
+          summary: The payment provider has been failing for a minute.
+
+      - alert: ReadModelBehind
+        expr: keyshop_outbox_oldest_message_age_seconds{queue="events"} > 60
+        for: 1m
+        annotations:
+          summary: Buyers see old stock and old orders. Is the projector running?
+
+      - alert: EventsGivenUp
+        expr: keyshop_outbox_messages{queue="failed"} > 0
+        annotations:
+          summary: The projector gave up on an event. See bin/console messenger:failed:show.

@@ -1,0 +1,54 @@
+# Run with "make alerts". Time is simulated, so ten minutes take no time.
+rule_files: [alerts.yml]
+evaluation_interval: 30s
+
+tests:
+  - name: Orders come in, but the worker is dead
+    interval: 30s
+    input_series:
+      - series: keyshop_purchases_accepted_total
+        values: 1+1x20
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PurchasesDoNotFinish
+        exp_alerts:
+          - exp_annotations:
+              summary: Buyers order, but no purchase ends. Is the worker running?
+
+  - name: Cancelled purchases have ended too, so everything works
+    interval: 30s
+    input_series:
+      - series: keyshop_purchases_accepted_total
+        values: 1+1x20
+      - series: keyshop_purchases_finished_total{result="cancelled"}
+        values: 1+1x20
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PurchasesDoNotFinish
+        exp_alerts: []
+
+  - name: A shop without orders at night is not broken
+    interval: 30s
+    input_series:
+      - series: keyshop_purchases_accepted_total
+        values: 7x20
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PurchasesDoNotFinish
+        exp_alerts: []
+
+  - name: The provider is down
+    interval: 30s
+    input_series:
+      - series: keyshop_circuit_state{circuit="payment", state="closed"}
+        values: 1 1 0x10
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: PaymentCircuitNotClosed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: PaymentCircuitNotClosed
+        exp_alerts:
+          - exp_labels: { circuit: payment, state: closed }
+            exp_annotations:
+              summary: The payment provider has been failing for a minute.

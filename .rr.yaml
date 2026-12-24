@@ -9,6 +9,7 @@ server:
 
 temporal:
   address: ${TEMPORAL_ADDRESS:-temporal:7233}
+  namespace: ${TEMPORAL_NAMESPACE:-default}
   activities:
     # Each PHP process runs one activity at a time.
     num_workers: 4
