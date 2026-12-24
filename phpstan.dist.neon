@@ -10,6 +10,7 @@ includes:
 rules:
     - App\PHPStan\ActivityLimitsRule
     - App\PHPStan\DeterministicWorkflowRule
+    - App\PHPStan\FrameworkFreeDomainRule
 
 parameters:
     level: max

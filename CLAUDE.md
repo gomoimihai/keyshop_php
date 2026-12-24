@@ -1,25 +1,15 @@
 # keyshop
 
 A backend that sells digital game keys, plus a live visualizer of the purchase saga.
-Portfolio project: the owner is interviewed on this code, so clarity beats cleverness.
+Learning and portfolio project, so clarity beats cleverness.
 See `PLAN.md` for the design and the current phase.
-
-## Who this is for
-
-The owner is a senior TypeScript/Node.js engineer (NestJS, Postgres, AWS), with old PHP
-and no prior Symfony or Temporal. When introducing a PHP, Symfony or Temporal concept,
-compare it briefly to the NestJS/Node equivalent.
 
 ## How we work
 
-One phase at a time. Never start the next phase until the owner says "next".
-
-At the end of every phase:
-1. Run the tests, PHPStan and the formatter (plus the UI checks from phase 6). Show the real output.
-2. Write `docs/phase-N.md`: what was built, why, and the trade-offs.
-3. Ask 3 interview questions about the phase, then correct the answers.
-4. Give the owner one small change to write by hand, then review it.
-5. Suggest a commit message, then stop. Do not commit unless asked.
+After a change:
+1. Run the tests, PHPStan and the formatter, plus the UI checks if `/ui` changed.
+2. Update `docs/` if a decision or a trade-off changed.
+3. Do not commit unless asked.
 
 Check the current official docs before writing code that uses Symfony or the Temporal PHP
 SDK. Do not rely on memory for their APIs. Since Symfony 8.2, each component is configured

@@ -218,7 +218,7 @@ a test shows that a purchase completes with Mercure down.
 **7. Failure tests, README, clean-up.** Kill the worker mid-purchase, provider outage and
 recovery, charged-but-timed-out, late steps after compensation. README with diagram, failure
 guide, trade-offs, production gaps, the AI-assistance statement, and the GIF of a payment
-being undone. Added for the job this project is for: our own PHPStan rules, Prometheus metrics
+being undone. Added later: our own PHPStan rules, Prometheus metrics
 with alerts, and GraphQL for reading. See `docs/phase-7.md`.
 
 ## Risks
@@ -233,6 +233,6 @@ with alerts, and GraphQL for reading. See `docs/phase-7.md`.
 ## Defaults (approved)
 
 1. **nginx + PHP-FPM**, not FrankenPHP. FrankenPHP has Mercure built in and would save two
-   containers, but FPM is what most Symfony teams run and what interviewers ask about.
+   containers, but FPM is what most Symfony teams run.
 2. **`buyerEmail` in the request body** identifies the buyer, since there is no auth.
 3. **The event additions** listed above.

@@ -7,6 +7,9 @@ A backend that sells digital game keys, and a page that shows live what happens 
 *A declined card. Everything the purchase had done is undone, in reverse order. Each movement
 comes from a real event of the backend, played slower than it happened: this took 141 ms.*
 
+**[Try it in your browser](https://gomoimihai.github.io/keyshop_php/)**, without installing anything. That version replays
+recordings of real purchases.
+
 Selling a key looks simple until something breaks halfway. This project is about those cases:
 
 - Two buyers want the last key.
@@ -23,8 +26,10 @@ It has never run in production.
 You only need Docker. The running stack uses about 1 GB of memory.
 
 ```sh
-docker compose up --build
+docker compose up --build   # or "make up", which returns when everything is ready
 ```
+
+`make down` stops it and keeps the data.
 
 | What | Where |
 |---|---|
@@ -32,6 +37,17 @@ docker compose up --build
 | The API | http://localhost:8080 |
 | Temporal's own page, with every step of every purchase | http://localhost:8233 |
 | Prometheus, with metrics and alerts | http://localhost:9090 |
+| The raw metrics | http://localhost:8080/metrics |
+
+**On the live page**, start with these:
+
+- **Card declined**: a purchase is undone, step by step.
+- **10 buyers, 1 key**: only one buyer wins.
+- **Track / Map** changes the view, and **0.25x** slows it down.
+- **A crash**: run `docker compose kill worker`, then click **Success**. The purchase waits. Run
+  `docker compose start worker`, and it continues.
+
+**With curl:**
 
 ```sh
 # Games, over REST or GraphQL

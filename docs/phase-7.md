@@ -3,7 +3,7 @@
 ## What was built
 
 - **Failure tests** (`make test-failure`): real worker, real Temporal, real provider, broken on purpose.
-- **Two PHPStan rules** in `/phpstan`, for project rules that only reviewers checked until now.
+- **Three PHPStan rules** in `/phpstan`, for project rules that only reviewers checked until now.
 - **Metrics** at `/metrics`, a Prometheus container, and six alerts with tests (`make alerts`).
 - **GraphQL** at `POST /graphql`, for reading games and orders.
 - **README** with the GIF, the diagram, the failure guide and the gaps.
@@ -22,8 +22,8 @@ then checks that the order is still `reserved`, starts a new worker, and expects
 
 **A PHPStan rule is like a custom ESLint rule**, but it also knows types. PHPStan walks through the
 syntax tree and calls the rule for each node of the type it asked for. `DeterministicWorkflowRule`
-looks at calls, `ActivityLimitsRule` at `Workflow::newActivityStub()`. Both only see what is
-written in that place. A workflow that calls a helper that calls `time()` is not found. The replay
+looks at calls, `ActivityLimitsRule` at `Workflow::newActivityStub()`. `FrameworkFreeDomainRule`
+looks at the imports of `src/Domain`. They only see what is written in that place. A workflow that calls a helper that calls `time()` is not found. The replay
 test is the second line of defence.
 
 **Metrics are counted where the process events are reported**, because everything already passes
@@ -54,7 +54,3 @@ under different names. Above a complexity of 200, about one point per field, it 
 - `/metrics` is open. In production only Prometheus may reach it.
 - The GraphQL schema is parsed on every request. That is fast at 40 lines, and would need a cache
   at 4,000.
-
-## Your exercise
-
-The third rule is still missing: **`src/Domain` imports nothing from Symfony, Doctrine or Temporal.**
