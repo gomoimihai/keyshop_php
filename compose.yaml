@@ -16,10 +16,22 @@ services:
     command: composer install --no-interaction --no-progress
     mem_limit: 1g
 
+  # Prepares the development and test databases, then exits.
+  migrate:
+    <<: *php
+    command: >
+      sh -c "bin/console doctrine:migrations:migrate --no-interaction
+      && bin/console app:seed
+      && bin/console doctrine:migrations:migrate --no-interaction --env=test"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+    mem_limit: 256m
+
   api:
     <<: *php
     depends_on:
-      setup: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 768m

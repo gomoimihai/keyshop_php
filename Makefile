@@ -2,7 +2,7 @@
 # Runs in the api container, so the stack must be up (make up).
 RUN := docker compose exec -T api
 
-.PHONY: help up down test test-unit test-integration stan cs cs-check check sh
+.PHONY: help up down test test-unit test-integration stan cs cs-check schema migration check sh
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
@@ -31,8 +31,14 @@ cs: ## Fix formatting
 cs-check: ## Check formatting without changing files
 	$(RUN) vendor/bin/php-cs-fixer fix --dry-run --diff --show-progress=none
 
+schema: ## Check that the mapping and the migrated database agree
+	$(RUN) bin/console doctrine:schema:validate
+
+migration: ## Generate a migration from mapping changes
+	$(RUN) bin/console doctrine:migrations:diff
+
 check: ## Run everything CI runs, in parallel
-	@$(MAKE) --no-print-directory -j3 cs-check stan test
+	@$(MAKE) --no-print-directory -j4 cs-check stan schema test
 
 sh: ## Open a shell in the PHP container
 	docker compose exec api sh

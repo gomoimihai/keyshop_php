@@ -1774,6 +1774,164 @@
                 },
                 "additionalProperties": false
             },
+            "doctrine_migrations": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "enable_service_migrations": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Whether to enable fetching migrations from the service container."
+                    },
+                    "migrations_paths": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "A list of namespace/path pairs where to look for migrations."
+                    },
+                    "services": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "A set of services to pass to the underlying doctrine/migrations library, allowing to change its behaviour."
+                    },
+                    "factories": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "A set of callables to pass to the underlying doctrine/migrations library as services, allowing to change its behaviour."
+                    },
+                    "storage": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "table_storage": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "table_name": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "version_column_name": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "version_column_length": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "executed_at_column_name": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "execution_time_column_name": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "table_name": null,
+                                    "version_column_name": null,
+                                    "version_column_length": null,
+                                    "executed_at_column_name": null,
+                                    "execution_time_column_name": null
+                                },
+                                "description": "The default metadata storage, implemented as a table in the database."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "table_storage": {
+                                "table_name": null,
+                                "version_column_name": null,
+                                "version_column_length": null,
+                                "executed_at_column_name": null,
+                                "execution_time_column_name": null
+                            }
+                        },
+                        "description": "Storage to use for migration status metadata."
+                    },
+                    "migrations": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/array_null_or_true",
+                                "items": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            },
+                            {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            }
+                        ],
+                        "description": "A list of migrations to load in addition to the one discovered via \"migrations_paths\"."
+                    },
+                    "connection": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "Connection name to use for the migrations database."
+                    },
+                    "em": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "Entity manager name to use for the migrations database (available when doctrine/orm is installed)."
+                    },
+                    "all_or_nothing": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": false,
+                        "description": "Run all migrations in a transaction."
+                    },
+                    "check_database_platform": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": true,
+                        "description": "Adds an extra check in the generated migrations to allow execution only on the same platform as they were initially generated on."
+                    },
+                    "custom_template": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "Custom template path for generated migration classes."
+                    },
+                    "organize_migrations": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": false,
+                        "description": "Organize migrations mode. Possible values are: \"BY_YEAR\", \"BY_YEAR_AND_MONTH\", false"
+                    },
+                    "enable_profiler": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Whether or not to enable the profiler collector to calculate and visualize migration status. This adds some queries overhead."
+                    },
+                    "transactional": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": true,
+                        "description": "Whether or not to wrap migrations in a single transaction."
+                    }
+                },
+                "patternProperties": {
+                    "^migration$": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            {
+                                "$ref": "#/$defs/types/array_null_or_true",
+                                "items": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "description": "A list of migrations to load in addition to the one discovered via \"migrations_paths\"."
+                            }
+                        ]
+                    },
+                    "^migrations_path$": {
+                        "$ref": "#/$defs/types/variable"
+                    }
+                },
+                "additionalProperties": false
+            },
             "framework": {
                 "$ref": "#/$defs/types/object_null_or_true",
                 "properties": {
@@ -2550,7 +2708,7 @@
                         "$ref": "#/$defs/types/variable"
                     },
                     "uid": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/uid"
                     },
                     "html_sanitizer": {
                         "$ref": "#/$defs/types/variable"
@@ -3824,6 +3982,88 @@
                     "https_port": 443,
                     "utf8": true
                 }
+            },
+            "uid": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "default_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            7,
+                                            6,
+                                            4,
+                                            1
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 7
+                            },
+                            "name_based_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            5,
+                                            3
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 5
+                            },
+                            "name_based_uuid_namespace": {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            "time_based_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            7,
+                                            6,
+                                            1
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 7
+                            },
+                            "time_based_uuid_node": {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            "uuid47_secret": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "A high-entropy secret used by the \"uuid47_transformer\" service. Defaults to the \"kernel.secret\" parameter; the service is not registered when neither is defined."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "default_uuid_version": 7,
+                    "name_based_uuid_version": 5,
+                    "time_based_uuid_version": 7,
+                    "uuid47_secret": null
+                }
             }
         }
     },
@@ -3835,6 +4075,9 @@
         "doctrine": {
             "$ref": "#/$defs/nodes/doctrine"
         },
+        "doctrine_migrations": {
+            "$ref": "#/$defs/nodes/doctrine_migrations"
+        },
         "framework": {
             "$ref": "#/$defs/nodes/framework"
         },
@@ -3843,6 +4086,9 @@
         },
         "router": {
             "$ref": "#/$defs/nodes/router"
+        },
+        "uid": {
+            "$ref": "#/$defs/nodes/uid"
         }
     },
     "patternProperties": {
@@ -3855,6 +4101,9 @@
                 "doctrine": {
                     "$ref": "#/$defs/nodes/doctrine"
                 },
+                "doctrine_migrations": {
+                    "$ref": "#/$defs/nodes/doctrine_migrations"
+                },
                 "framework": {
                     "$ref": "#/$defs/nodes/framework"
                 },
@@ -3863,6 +4112,9 @@
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
+                },
+                "uid": {
+                    "$ref": "#/$defs/nodes/uid"
                 }
             }
         }

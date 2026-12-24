@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 1 done**, waiting for "next".
+Status: **phase 2 done**, waiting for "next".
 
 ## Versions
 
@@ -35,7 +35,7 @@ seconds. The cost: Alpine can trail by a PHP patch release (8.5.13 today, agains
 | `temporal` | Dev server with its web UI | |
 | `payment` | Fake payment provider, plain PHP and SQLite | |
 | `setup` | One-shot: `composer install`, then exits | An `npm ci` step |
-| `migrate` | One-shot: migrations and seed, then exits (phase 2) | |
+| `migrate` | One-shot: migrations and seed, then exits | |
 | `mercure`, `ui`, `worker-watch` | Visualizer (phase 6) | |
 
 ## Code layout
@@ -72,8 +72,11 @@ request is known but not yet projected, we return status `accepted` instead of a
 
 ### One key, one buyer
 
-`SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` picks a free key, and a unique constraint on
-`license_keys.order_id` backs it up. Buyers do not queue behind each other.
+`SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` picks a free key, so each key is handed to one
+transaction at a time and buyers do not queue behind each other. The order row is locked too,
+so overlapping retries of one order run in turn. The unique constraint on
+`license_keys.order_id` is the backstop for that second case only: it stops one order holding
+two keys. It cannot stop two orders overwriting each other on the same key. The row lock does.
 Trade-off: if the last key is locked by a purchase that then rolls back, another buyer may be
 told "out of stock" although the key becomes free a moment later. We never oversell.
 

@@ -33,12 +33,13 @@ the phase shown. They run inside the `api` container, so start the stack first w
 
 | Command | What it does | Phase |
 |---|---|---|
-| `docker compose up --build` | Start everything (migrations and seed data from phase 2) | 1 |
+| `docker compose up --build` | Start everything, including migrations and seed data | 1 |
 | `make up` / `make down` | Same, in the background / stop, keeping the data | 1 |
 | `make test` | All PHPUnit suites | 1 |
 | `make test-unit` / `make test-integration` / `make test-workflow` | One suite | 1 / 2 / 5 |
 | `make stan` | PHPStan, max level | 1 |
 | `make cs` / `make cs-check` | Fix / check formatting | 1 |
+| `make migration` / `make schema` | Generate a migration / check that mapping and database agree | 2 |
 | `make check` | Everything CI runs for PHP | 1 |
 | `make sh` | Shell in the PHP container | 1 |
 | `make ui-check` / `make e2e` | UI lint, types and unit tests / Playwright | 6 |

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\LicenseKey" table="license_keys">
+        <indexes>
+            <!-- Only keys in stock, which is what a purchase searches for. -->
+            <index name="license_keys_in_stock" columns="game_id">
+                <options>
+                    <option name="where">(order_id IS NULL)</option>
+                </options>
+            </index>
+        </indexes>
+        <id name="id" type="guid"/>
+        <many-to-one field="game" target-entity="App\Domain\Game">
+            <join-column nullable="false"/>
+        </many-to-one>
+        <!-- One-to-one makes order_id unique: an order can never hold two keys. -->
+        <one-to-one field="order" target-entity="App\Domain\Order"/>
+        <embedded name="code" class="App\Domain\KeyCode" use-column-prefix="false"/>
+    </entity>
+</doctrine-mapping>
