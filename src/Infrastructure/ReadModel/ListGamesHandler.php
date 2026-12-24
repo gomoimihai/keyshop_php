@@ -2,32 +2,31 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Doctrine;
+namespace App\Infrastructure\ReadModel;
 
-use App\Application\Port\GameCatalog;
 use App\Application\Query\GameListing;
+use App\Application\Query\ListGames;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-/**
- * Counts the real stock on every call. Phase 3 replaces this with a read model.
- */
-final readonly class DbalGameCatalog implements GameCatalog
+#[AsMessageHandler(bus: 'query.bus')]
+final readonly class ListGamesHandler
 {
     public function __construct(private Connection $connection)
     {
     }
 
-    public function list(): array
+    /**
+     * STALE: the stock may already be lower. It is only a hint for the buyer, and
+     * ReserveKeyHandler checks the real stock.
+     *
+     * @return list<GameListing>
+     */
+    public function __invoke(ListGames $query): array
     {
         /** @var list<array{id: string, title: string, price_cents: int, available_stock: int}> $rows */
         $rows = $this->connection->fetchAllAssociative(
-            <<<'SQL'
-                SELECT g.id, g.title, g.price_cents, COUNT(k.id) AS available_stock
-                FROM games g
-                LEFT JOIN license_keys k ON k.game_id = g.id AND k.order_id IS NULL
-                GROUP BY g.id
-                ORDER BY g.title
-                SQL,
+            'SELECT id, title, price_cents, available_stock FROM game_view ORDER BY title',
         );
 
         return array_map(

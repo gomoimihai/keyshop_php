@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
-use App\Domain\Order;
-use Symfony\Component\Process\Process;
+use App\Application\Command\ReserveKey;
+use App\Domain\Exception\OutOfStock;
+use App\Tests\Integration\Support\RunsCommandsInParallel;
 
 final class KeyReservationConcurrencyTest extends DatabaseTestCase
 {
+    use RunsCommandsInParallel;
+
     protected function setUp(): void
     {
         $this->resetDatabase();
@@ -17,16 +20,19 @@ final class KeyReservationConcurrencyTest extends DatabaseTestCase
     public function testTenBuyersCompetingForThreeKeysNeverShareOne(): void
     {
         $game = $this->givenGameWithKeys(3);
-        $orders = [];
+        $commands = [];
         for ($i = 0; $i < 10; ++$i) {
-            $orders[] = $this->givenPendingOrder($game);
+            $commands[] = new ReserveKey($this->givenPendingOrder($game)->id);
         }
 
-        $results = $this->reserveAtTheSameTime($orders);
+        $results = $this->runInParallel($this->connection(), $commands);
 
-        $winners = array_keys($results, 'reserved', true);
+        self::assertCount(7, array_keys($results, OutOfStock::class, true));
+        $winners = array_map(
+            static fn (int $i): string => $commands[$i]->orderId,
+            array_keys($results, 'done', true),
+        );
         self::assertCount(3, $winners);
-        self::assertCount(7, array_keys($results, 'out of stock', true));
 
         // The answers must match the database: every winner owns a key, and no key is left.
         self::assertEqualsCanonicalizing($winners, $this->connection()->fetchFirstColumn(
@@ -40,44 +46,14 @@ final class KeyReservationConcurrencyTest extends DatabaseTestCase
     public function testOverlappingRetriesOfOneOrderTakeOneKey(): void
     {
         $order = $this->givenPendingOrder($this->givenGameWithKeys(5));
+        $command = new ReserveKey($order->id);
 
         // Temporal can start a retry while the timed-out first attempt is still running.
-        $results = $this->reserveAtTheSameTime([$order, $order, $order]);
+        $results = $this->runInParallel($this->connection(), [$command, $command, $command]);
 
-        self::assertSame([$order->id => 'reserved'], $results);
+        self::assertSame(['done', 'done', 'done'], $results);
         self::assertSame(1, $this->connection()->fetchOne(
             'SELECT COUNT(*) FROM license_keys WHERE order_id IS NOT NULL',
         ));
-    }
-
-    /**
-     * @param list<Order> $orders one process is started per entry
-     *
-     * @return array<string, string> the last result by order id
-     */
-    private function reserveAtTheSameTime(array $orders): array
-    {
-        $this->connection()->executeQuery('SELECT pg_advisory_lock(1)');
-
-        $processes = [];
-        foreach ($orders as $order) {
-            $process = new Process(['php', __DIR__.'/Support/reserve-key.php', $order->id], timeout: 20);
-            $process->start();
-            $processes[] = [$order->id, $process];
-        }
-
-        foreach ($processes as [, $process]) {
-            $process->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'ready'));
-        }
-
-        $this->connection()->executeQuery('SELECT pg_advisory_unlock(1)');
-
-        $results = [];
-        foreach ($processes as [$orderId, $process]) {
-            self::assertSame(0, $process->wait(), $process->getErrorOutput());
-            $results[$orderId] = trim(str_replace('ready', '', $process->getOutput()));
-        }
-
-        return $results;
     }
 }

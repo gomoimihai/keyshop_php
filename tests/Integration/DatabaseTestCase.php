@@ -10,7 +10,10 @@ use App\Domain\LicenseKey;
 use App\Domain\Order;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 abstract class DatabaseTestCase extends WebTestCase
@@ -21,12 +24,38 @@ abstract class DatabaseTestCase extends WebTestCase
      */
     protected function resetDatabase(): void
     {
-        $this->connection()->executeStatement('TRUNCATE games, orders, license_keys');
+        $this->connection()->executeStatement(
+            'TRUNCATE games, orders, license_keys, order_requests, game_view, order_view, messenger_messages',
+        );
+    }
+
+    /**
+     * Handles the waiting events the way the projector container does. Until a test calls
+     * this, the read model is stale. Afterwards, load entities again: the worker detaches
+     * them, so that no message sees old objects from the previous one.
+     */
+    protected function runProjector(): void
+    {
+        $waiting = $this->connection()->fetchOne("SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'events'");
+        self::assertIsInt($waiting);
+        self::assertGreaterThan(0, $waiting, 'There are no events to project.');
+
+        self::assertNotNull(self::$kernel);
+        $application = new Application(self::$kernel);
+        $command = new CommandTester($application->find('messenger:consume'));
+        $command->execute(['receivers' => ['events'], '--limit' => $waiting, '--time-limit' => 10]);
+
+        self::assertSame(0, $this->connection()->fetchOne('SELECT COUNT(*) FROM messenger_messages'));
     }
 
     protected function entityManager(): EntityManagerInterface
     {
         return self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    protected function eventBus(): MessageBusInterface
+    {
+        return self::getContainer()->get('event.bus');
     }
 
     protected function connection(): Connection

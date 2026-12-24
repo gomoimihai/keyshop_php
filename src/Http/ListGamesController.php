@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Application\Port\GameCatalog;
+use App\Application\Bus\QueryBus;
+use App\Application\Query\ListGames;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,13 +13,13 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final readonly class ListGamesController
 {
-    public function __construct(private GameCatalog $games)
+    public function __construct(private QueryBus $queryBus)
     {
     }
 
-    #[Route('/games', methods: ['GET'])]
+    #[Route('/games', methods: ['GET'], format: 'json')]
     public function __invoke(): JsonResponse
     {
-        return new JsonResponse(['games' => $this->games->list()]);
+        return new JsonResponse(['games' => $this->queryBus->ask(new ListGames())]);
     }
 }

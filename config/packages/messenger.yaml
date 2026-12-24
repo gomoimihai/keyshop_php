@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../schema.json
+messenger:
+    default_bus: command.bus
+    buses:
+        # State changes. Each command runs in one transaction, committed when its handler returns.
+        command.bus:
+            unwrap_exceptions: true
+            middleware:
+                - validation
+                - doctrine_transaction
+        # Reads. No transaction.
+        query.bus:
+            unwrap_exceptions: true
+        # Facts that already happened, handled later by the projector container.
+        event.bus: ~
+
+    failure_transport: failed
+    transports:
+        # Must stay on the default Doctrine connection: events are then stored in the same
+        # transaction as the change they describe, so neither can exist without the other.
+        events:
+            dsn: 'doctrine://default?queue_name=events&auto_setup=false'
+            retry_strategy:
+                max_retries: 5
+        failed: 'doctrine://default?queue_name=failed&auto_setup=false'
+
+    routing:
+        'App\Domain\Event\*': events

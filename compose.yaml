@@ -10,10 +10,14 @@ x-php: &php
     - .:/app
 
 services:
-  # Installs dependencies into the bind mount, then exits.
+  # Installs dependencies into the bind mount, then exits. The second try is there because
+  # unpacking onto Docker Desktop's shared folder fails now and then with "No such file or
+  # directory". Composer continues where it stopped.
   setup:
     <<: *php
-    command: composer install --no-interaction --no-progress
+    command: >
+      sh -c "composer install --no-interaction --no-progress
+      || composer install --no-interaction --no-progress"
     mem_limit: 1g
 
   # Prepares the development and test databases, then exits.
@@ -35,6 +39,16 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     mem_limit: 768m
+
+  # Applies events to the read model. Like any long-running PHP process, it keeps old code
+  # and memory, so it stops by itself regularly and Docker starts a fresh one.
+  projector:
+    <<: *php
+    command: bin/console messenger:consume events --time-limit=3600 --memory-limit=128M
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 256m
 
   nginx:
     image: nginx:stable-alpine

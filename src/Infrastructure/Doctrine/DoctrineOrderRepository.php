@@ -21,4 +21,18 @@ final readonly class DoctrineOrderRepository implements OrderRepository
         return $this->entityManager->find(Order::class, $orderId, LockMode::PESSIMISTIC_WRITE)
             ?? throw OrderNotFound::withId($orderId);
     }
+
+    public function addIfAbsent(Order $order): bool
+    {
+        // Plain SQL, because persist() would fail with a constraint error if two attempts
+        // overlap. Here the second attempt is simply told that the order exists.
+        return 1 === $this->entityManager->getConnection()->executeStatement(
+            <<<'SQL'
+                INSERT INTO orders (id, game_id, buyer_email, price_cents, status)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (id) DO NOTHING
+                SQL,
+            [$order->id, $order->game->id, $order->buyerEmail, $order->priceCents, $order->status->value],
+        );
+    }
 }

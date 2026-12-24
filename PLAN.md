@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 2 done**, waiting for "next".
+Status: **phase 3 done**, waiting for "next".
 
 ## Versions
 
@@ -126,8 +126,9 @@ Events go to Messenger's Doctrine transport on the same connection, so the event
 change commit together: a transactional outbox without a broker. Symfony 8.2's new `outbox`
 option adds a relay to a second broker, which we do not have.
 
-- The projector may see an event twice or late. Stock is **recounted**, not incremented, and
-  order updates apply only if their version is newer.
+- The projector may see an event twice, late or out of order. So events only say *what*
+  changed ("stock of game X"), and the projector copies the current state. There is nothing
+  to add up wrongly and no version number to compare.
 - **Stale window:** between the commit and the projector's update, `GET /games` can show a
   key that is already gone. Reserving reads the real table, so the worst case is a cancelled
   order, never a double sale.

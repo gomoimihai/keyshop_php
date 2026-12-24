@@ -7,8 +7,12 @@ framework:
     session:
         isolate_attributes: true
 
-    #esi: true
-    #fragments: true
+    # Domain errors become HTTP statuses here, so the domain does not need to know about HTTP.
+    exceptions:
+        Symfony\Component\Messenger\Exception\ValidationFailedException: { status_code: 422, log_level: info }
+        App\Domain\Exception\GameNotFound: { status_code: 422, log_level: info }
+        App\Domain\Exception\OrderNotFound: { status_code: 404, log_level: info }
+        App\Application\Exception\IdempotencyKeyReused: { status_code: 422, log_level: info }
 
 when@test:
     framework:

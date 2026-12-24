@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Application\Command;
 
-final readonly class ReserveKey
+use App\Application\Bus\Command;
+
+/**
+ * @implements Command<null>
+ */
+final readonly class ReserveKey implements Command
 {
     public function __construct(public string $orderId)
     {

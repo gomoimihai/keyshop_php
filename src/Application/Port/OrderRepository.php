@@ -16,4 +16,9 @@ interface OrderRepository
      * @throws OrderNotFound
      */
     public function getForUpdate(string $orderId): Order;
+
+    /**
+     * @return bool false if an order with this id exists already, which is left unchanged
+     */
+    public function addIfAbsent(Order $order): bool;
 }
