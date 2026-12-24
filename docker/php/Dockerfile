@@ -5,7 +5,7 @@ FROM alpine:3.24
 RUN apk add --no-cache \
         php85 php85-fpm php85-phar php85-openssl php85-curl php85-mbstring php85-dom \
         php85-xml php85-xmlwriter php85-simplexml php85-tokenizer php85-ctype php85-iconv \
-        php85-intl php85-pcntl php85-posix php85-sockets php85-session php85-pdo_pgsql \
+        php85-intl php85-pcntl php85-posix php85-sockets php85-session php85-pdo_pgsql php85-pdo_sqlite \
         php85-pecl-redis php85-pecl-grpc php85-pecl-protobuf \
     && ln -sf /usr/bin/php85 /usr/bin/php
 

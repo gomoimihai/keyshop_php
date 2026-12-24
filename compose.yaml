@@ -64,6 +64,27 @@ services:
       retries: 12
     mem_limit: 64m
 
+  # Plays the role of an external company: it only sees its own folder and has its own data.
+  payment:
+    image: keyshop-php
+    build: { context: docker/php }
+    command: php -S 0.0.0.0:8080 index.php
+    working_dir: /provider
+    environment:
+      # The built-in server handles one request at a time by default, so a slow one would
+      # block all others.
+      PHP_CLI_SERVER_WORKERS: 8
+    volumes:
+      - ./payment-provider:/provider:ro
+    ports:
+      - "127.0.0.1:${PAYMENT_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+
   postgres:
     image: postgres:17-alpine
     environment:

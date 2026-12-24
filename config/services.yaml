@@ -11,6 +11,15 @@ services:
     App\:
         resource: '../src/'
 
+    # Opens after 3 failures in a row, for 10 seconds.
+    App\Infrastructure\CircuitBreaker\CircuitSettings: ~
+    App\Infrastructure\CircuitBreaker\CircuitBreaker:
+        arguments:
+            $name: payment
+
+    # Everything that asks for a PaymentGateway gets the one inside the circuit breaker.
+    App\Application\Port\PaymentGateway: '@App\Infrastructure\Payment\HttpPaymentGateway'
+
     # A factory provider, as with useFactory in Nest. "lazy" means it connects on first use,
     # so an unreachable Redis fails inside our try/catch and not while building the container.
     Redis:

@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 3 done**, waiting for "next".
+Status: **phase 4 done**, waiting for "next".
 
 ## Versions
 
@@ -103,8 +103,9 @@ told "out of stock" although the key becomes free a moment later. We never overs
 
 ### Circuit breaker and Temporal retries
 
-State lives in Redis and changes through Lua scripts, so transitions are atomic across
-workers. It opens after 3 consecutive failures, stays open for 10 s, then lets one probe
+State lives in Redis, so all workers share it. The rules are plain PHP without I/O. Each
+change is saved only if the state is still the one that was read, and otherwise computed
+again (compare-and-swap, a four-line Lua script). So transitions are atomic across workers. It opens after 3 consecutive failures, stays open for 10 s, then lets one probe
 through (half-open).
 
 - They have different jobs. Temporal retries **one order**; the breaker protects

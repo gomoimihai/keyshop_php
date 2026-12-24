@@ -19,17 +19,27 @@ trait RunsCommandsInParallel
      */
     private function runInParallel(Connection $connection, array $commands): array
     {
+        return $this->runScriptInParallel($connection, 'execute-command.php', array_map(
+            static fn (Command $command): string => base64_encode(serialize($command)),
+            $commands,
+        ));
+    }
+
+    /**
+     * @param list<string> $arguments one process is started per argument
+     *
+     * @return list<string> what each process printed
+     */
+    private function runScriptInParallel(Connection $connection, string $script, array $arguments): array
+    {
         $connection->executeQuery('SELECT pg_advisory_lock(1)');
 
-        $processes = array_map(static function (Command $command): Process {
-            $process = new Process(
-                ['php', __DIR__.'/execute-command.php', base64_encode(serialize($command))],
-                timeout: 20,
-            );
+        $processes = array_map(static function (string $argument) use ($script): Process {
+            $process = new Process(['php', __DIR__.'/'.$script, $argument], timeout: 20);
             $process->start();
 
             return $process;
-        }, $commands);
+        }, $arguments);
 
         foreach ($processes as $process) {
             $process->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'ready'));

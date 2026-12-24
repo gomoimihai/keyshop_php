@@ -47,6 +47,10 @@ the phase shown. They run inside the `api` container, so start the stack first w
 Limit memory and parallelism in Docker builds: do not compile `ext-grpc` from source
 (see `PLAN.md`, "Versions").
 
+The fake payment provider listens on `localhost:8081`. Change its behaviour with
+`curl -X PUT localhost:8081/config -d '{"rates":{"declined":100}}'`. Outcomes: `success`,
+`declined`, `error`, `slow`, `chargedTimeout`. The rates must add up to 100.
+
 ## Code rules
 
 - `declare(strict_types=1)` in every PHP file. PHPStan at max level, with no baseline.

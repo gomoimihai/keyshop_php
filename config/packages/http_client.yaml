@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        payment.client:
+            base_uri: '%env(PAYMENT_URL)%'
+            # "timeout" only limits silence between bytes. "max_duration" limits the whole call.
+            timeout: 3
+            max_duration: 3

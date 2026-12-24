@@ -12,6 +12,7 @@ parameters:
     parallel:
         maximumNumberOfProcesses: 4
     paths:
+        - payment-provider
         - public
         - src
         - tests
