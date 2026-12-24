@@ -10,6 +10,11 @@ use App\Domain\Order;
 interface OrderRepository
 {
     /**
+     * @throws OrderNotFound
+     */
+    public function get(string $orderId): Order;
+
+    /**
      * Loads the order and locks its row until the transaction ends, so that two calls for the
      * same order run one after the other.
      *

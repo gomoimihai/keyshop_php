@@ -16,6 +16,11 @@ final readonly class DoctrineOrderRepository implements OrderRepository
     {
     }
 
+    public function get(string $orderId): Order
+    {
+        return $this->entityManager->find(Order::class, $orderId) ?? throw OrderNotFound::withId($orderId);
+    }
+
     public function getForUpdate(string $orderId): Order
     {
         return $this->entityManager->find(Order::class, $orderId, LockMode::PESSIMISTIC_WRITE)

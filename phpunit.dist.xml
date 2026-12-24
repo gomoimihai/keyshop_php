@@ -20,6 +20,9 @@
         <testsuite name="integration">
             <directory>tests/Integration</directory>
         </testsuite>
+        <testsuite name="workflow">
+            <directory>tests/Workflow</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure;
+namespace App\Tests\Integration\Support;
 
 use App\Application\Bus\CommandBus;
 use App\Application\Command\CreateOrder;
 use App\Application\Port\PurchaseStarter;
 
 /**
- * Temporary: only creates the order. Phase 5 replaces this with the Temporal workflow.
+ * Creates the order at once, without the rest of the purchase.
  */
 final readonly class CreateOrderPurchaseStarter implements PurchaseStarter
 {

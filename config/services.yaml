@@ -20,6 +20,10 @@ services:
     # Everything that asks for a PaymentGateway gets the one inside the circuit breaker.
     App\Application\Port\PaymentGateway: '@App\Infrastructure\Payment\HttpPaymentGateway'
 
+    Temporal\Client\WorkflowClientInterface:
+        factory: ['App\Infrastructure\Temporal\WorkflowClientFactory', 'create']
+        arguments: ['%env(TEMPORAL_ADDRESS)%']
+
     # A factory provider, as with useFactory in Nest. "lazy" means it connects on first use,
     # so an unreachable Redis fails inside our try/catch and not while building the container.
     Redis:
@@ -28,3 +32,10 @@ services:
         arguments:
             - '%env(REDIS_URL)%'
             - { lazy: true, timeout: 2, read_timeout: 2 }
+
+when@test:
+    services:
+        # HTTP tests must not need a running Temporal. The workflow has its own tests.
+        App\Application\Port\PurchaseStarter:
+            class: App\Tests\Integration\Support\CreateOrderPurchaseStarter
+            autowire: true

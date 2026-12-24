@@ -50,6 +50,43 @@ services:
       migrate: { condition: service_completed_successfully }
     mem_limit: 256m
 
+  # Runs workflows and activities. Stop it in the middle of a purchase to see that nothing
+  # is lost: docker compose stop worker, then docker compose start worker.
+  worker:
+    <<: *php
+    command: rr serve -c .rr.yaml
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      payment: { condition: service_healthy }
+    mem_limit: 768m
+
+  # A single-process development server. Production needs a real cluster or Temporal Cloud.
+  temporal:
+    image: temporalio/temporal:1.11.0
+    command: server start-dev --ip 0.0.0.0 --db-filename /home/temporal/temporal.db --log-level warn
+    ports:
+      - "127.0.0.1:${TEMPORAL_UI_PORT:-8233}:8233"
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+
+  # Only for the workflow tests: a server that skips waiting times, so that retries with long
+  # delays finish at once. Started by "make test".
+  temporal-test:
+    build: docker/temporal-test
+    profiles: [test]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/7233"]
+      interval: 1s
+      retries: 20
+    mem_limit: 256m
+
   nginx:
     image: nginx:stable-alpine
     volumes:

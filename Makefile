@@ -2,7 +2,7 @@
 # Runs in the api container, so the stack must be up (make up).
 RUN := docker compose exec -T api
 
-.PHONY: help up down test test-unit test-integration stan cs cs-check schema migration check sh
+.PHONY: help up down test test-unit test-integration test-workflow temporal-test stan cs cs-check schema migration check sh
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-18s %s\n", $$1, $$2}'
@@ -11,9 +11,9 @@ up: ## Start everything and wait until it is healthy
 	docker compose up --build --wait
 
 down: ## Stop everything, keep the data
-	docker compose down
+	docker compose --profile test down
 
-test: ## Run all tests
+test: temporal-test ## Run all tests
 	$(RUN) vendor/bin/phpunit
 
 test-unit: ## Run the unit tests
@@ -21,6 +21,12 @@ test-unit: ## Run the unit tests
 
 test-integration: ## Run the integration tests
 	$(RUN) vendor/bin/phpunit --testsuite integration
+
+test-workflow: temporal-test ## Run the workflow tests, with real Temporal but without waiting times
+	$(RUN) vendor/bin/phpunit --testsuite workflow
+
+temporal-test:
+	docker compose --profile test up --build --wait temporal-test
 
 stan: ## Run PHPStan. It reads Symfony's compiled container, so build that first
 	$(RUN) sh -c 'bin/console cache:warmup --quiet && vendor/bin/phpstan analyse --memory-limit=512M --no-progress'

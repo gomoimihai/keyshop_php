@@ -16,6 +16,12 @@ parameters:
         - public
         - src
         - tests
+    ignoreErrors:
+        # In a workflow, calling an activity returns a promise at once, whatever its interface
+        # says, and "yield" waits for it. PHPStan only sees the interface, which says void.
+        -
+            identifier: method.void
+            path: src/Infrastructure/Temporal/PurchaseWorkflow.php
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     doctrine:

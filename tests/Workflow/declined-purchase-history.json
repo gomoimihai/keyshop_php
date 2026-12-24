@@ -1,0 +1,718 @@
+{
+  "events": [
+    {
+      "eventId": "1",
+      "eventTime": "2126-11-30T10:56:55.108Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+      "workflowExecutionStartedEventAttributes": {
+        "workflowType": {
+          "name": "Purchase"
+        },
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "eyJvcmRlcklkIjoib3JkZXItZjI2M2M0NDBjZDM5IiwiZ2FtZUlkIjoiZ2FtZS0xIiwiYnV5ZXJFbWFpbCI6ImJ1eWVyQGV4YW1wbGUuY29tIn0="
+            }
+          ]
+        },
+        "workflowExecutionTimeout": "315360000s",
+        "workflowRunTimeout": "315360000s",
+        "workflowTaskTimeout": "10s",
+        "originalExecutionRunId": "343e4404-205d-4f4f-b128-3536c79b35d2",
+        "identity": "492@f96ce43fc890",
+        "firstExecutionRunId": "343e4404-205d-4f4f-b128-3536c79b35d2",
+        "attempt": 1,
+        "firstWorkflowTaskBackoff": "0s",
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "2",
+      "eventTime": "2126-11-30T10:56:55.108Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "3",
+      "eventTime": "2126-11-30T10:56:55.108Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "2",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "318"
+      }
+    },
+    {
+      "eventId": "4",
+      "eventTime": "2126-11-30T10:56:55.141Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "2",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {
+          "langUsedFlags": [
+            3
+          ],
+          "sdkName": "temporal-php-2",
+          "sdkVersion": "2.22.0"
+        },
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "5",
+      "eventTime": "2126-11-30T10:56:55.141Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "5",
+        "activityType": {
+          "name": "Purchase.createOrder"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "eyJvcmRlcklkIjoib3JkZXItZjI2M2M0NDBjZDM5IiwiZ2FtZUlkIjoiZ2FtZS0xIiwiYnV5ZXJFbWFpbCI6ImJ1eWVyQGV4YW1wbGUuY29tIn0="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "5s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "3",
+        "retryPolicy": {
+          "initialInterval": "0.500s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "10s",
+          "maximumAttempts": 5,
+          "nonRetryableErrorTypes": [
+            "App\\Application\\Exception\\CardDeclined",
+            "App\\Application\\Exception\\PaymentRejected",
+            "App\\Domain\\Exception\\OutOfStock",
+            "App\\Domain\\Exception\\GameNotFound",
+            "App\\Domain\\Exception\\InvalidOrderTransition"
+          ]
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "6",
+      "eventTime": "2126-11-30T10:56:55.141Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "5",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "7",
+      "eventTime": "2126-11-30T10:56:55.177Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_COMPLETED",
+      "activityTaskCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "YmluYXJ5L251bGw="
+              }
+            }
+          ]
+        },
+        "scheduledEventId": "5",
+        "startedEventId": "6",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25"
+      }
+    },
+    {
+      "eventId": "8",
+      "eventTime": "2126-11-30T10:56:55.177Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "9",
+      "eventTime": "2126-11-30T10:56:55.177Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "8",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "1198"
+      }
+    },
+    {
+      "eventId": "10",
+      "eventTime": "2126-11-30T10:56:55.179Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "8",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "11",
+      "eventTime": "2126-11-30T10:56:55.179Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "11",
+        "activityType": {
+          "name": "Purchase.reserveKey"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "Im9yZGVyLWYyNjNjNDQwY2QzOSI="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "5s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "9",
+        "retryPolicy": {
+          "initialInterval": "0.500s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "10s",
+          "maximumAttempts": 5,
+          "nonRetryableErrorTypes": [
+            "App\\Application\\Exception\\CardDeclined",
+            "App\\Application\\Exception\\PaymentRejected",
+            "App\\Domain\\Exception\\OutOfStock",
+            "App\\Domain\\Exception\\GameNotFound",
+            "App\\Domain\\Exception\\InvalidOrderTransition"
+          ]
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "12",
+      "eventTime": "2126-11-30T10:56:55.179Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "11",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "13",
+      "eventTime": "2126-11-30T10:56:55.214Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_COMPLETED",
+      "activityTaskCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "YmluYXJ5L251bGw="
+              }
+            }
+          ]
+        },
+        "scheduledEventId": "11",
+        "startedEventId": "12",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25"
+      }
+    },
+    {
+      "eventId": "14",
+      "eventTime": "2126-11-30T10:56:55.214Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "15",
+      "eventTime": "2126-11-30T10:56:55.215Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "14",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "1988"
+      }
+    },
+    {
+      "eventId": "16",
+      "eventTime": "2126-11-30T10:56:55.216Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "14",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "17",
+      "eventTime": "2126-11-30T10:56:55.216Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "17",
+        "activityType": {
+          "name": "Purchase.charge"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "Im9yZGVyLWYyNjNjNDQwY2QzOSI="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "10s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "15",
+        "retryPolicy": {
+          "initialInterval": "1s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "10s",
+          "maximumAttempts": 5,
+          "nonRetryableErrorTypes": [
+            "App\\Application\\Exception\\CardDeclined",
+            "App\\Application\\Exception\\PaymentRejected",
+            "App\\Domain\\Exception\\OutOfStock",
+            "App\\Domain\\Exception\\GameNotFound",
+            "App\\Domain\\Exception\\InvalidOrderTransition"
+          ]
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "18",
+      "eventTime": "2126-11-30T10:56:55.216Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "17",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "19",
+      "eventTime": "2126-11-30T10:56:55.218Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_FAILED",
+      "activityTaskFailedEventAttributes": {
+        "failure": {
+          "message": "The card was declined.",
+          "source": "PHP_SDK",
+          "stackTrace": "#0  /app/tests/Workflow/ScriptedActivities.php:47\n    App\\Tests\\Workflow\\ScriptedActivities->play()\n#1  [internal function]\n    App\\Tests\\Workflow\\ScriptedActivities->charge()\n#2  /app/vendor/temporal/sdk/src/Internal/Declaration/Dispatcher/Dispatcher.php:93\n    ReflectionMethod->invokeArgs()\n[17 hidden internal calls]",
+          "applicationFailureInfo": {
+            "type": "App\\Application\\Exception\\CardDeclined"
+          }
+        },
+        "scheduledEventId": "17",
+        "startedEventId": "18",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "retryState": "RETRY_STATE_NON_RETRYABLE_FAILURE"
+      }
+    },
+    {
+      "eventId": "20",
+      "eventTime": "2126-11-30T10:56:55.218Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "21",
+      "eventTime": "2126-11-30T10:56:55.218Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "20",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "3145"
+      }
+    },
+    {
+      "eventId": "22",
+      "eventTime": "2126-11-30T10:56:55.222Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "20",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "23",
+      "eventTime": "2126-11-30T10:56:55.222Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "23",
+        "activityType": {
+          "name": "Purchase.refund"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "Im9yZGVyLWYyNjNjNDQwY2QzOSI="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "10s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "21",
+        "retryPolicy": {
+          "initialInterval": "1s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "30s"
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "24",
+      "eventTime": "2126-11-30T10:56:55.222Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "23",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "25",
+      "eventTime": "2126-11-30T10:56:55.223Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_COMPLETED",
+      "activityTaskCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "YmluYXJ5L251bGw="
+              }
+            }
+          ]
+        },
+        "scheduledEventId": "23",
+        "startedEventId": "24",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25"
+      }
+    },
+    {
+      "eventId": "26",
+      "eventTime": "2126-11-30T10:56:55.223Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "27",
+      "eventTime": "2126-11-30T10:56:55.223Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "26",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "3728"
+      }
+    },
+    {
+      "eventId": "28",
+      "eventTime": "2126-11-30T10:56:55.224Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "26",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "29",
+      "eventTime": "2126-11-30T10:56:55.224Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "29",
+        "activityType": {
+          "name": "Purchase.releaseKey"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "Im9yZGVyLWYyNjNjNDQwY2QzOSI="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "10s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "27",
+        "retryPolicy": {
+          "initialInterval": "1s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "30s"
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "30",
+      "eventTime": "2126-11-30T10:56:55.224Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "29",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "31",
+      "eventTime": "2126-11-30T10:56:55.225Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_COMPLETED",
+      "activityTaskCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "YmluYXJ5L251bGw="
+              }
+            }
+          ]
+        },
+        "scheduledEventId": "29",
+        "startedEventId": "30",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25"
+      }
+    },
+    {
+      "eventId": "32",
+      "eventTime": "2126-11-30T10:56:55.225Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "33",
+      "eventTime": "2126-11-30T10:56:55.225Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "32",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "4315"
+      }
+    },
+    {
+      "eventId": "34",
+      "eventTime": "2126-11-30T10:56:55.225Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "32",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "35",
+      "eventTime": "2126-11-30T10:56:55.225Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "35",
+        "activityType": {
+          "name": "Purchase.cancelOrder"
+        },
+        "taskQueue": {
+          "name": "purchase",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "eyJvcmRlcklkIjoib3JkZXItZjI2M2M0NDBjZDM5IiwiZ2FtZUlkIjoiZ2FtZS0xIiwiYnV5ZXJFbWFpbCI6ImJ1eWVyQGV4YW1wbGUuY29tIn0="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "315360000s",
+        "scheduleToStartTimeout": "315360000s",
+        "startToCloseTimeout": "10s",
+        "heartbeatTimeout": "0s",
+        "workflowTaskCompletedEventId": "33",
+        "retryPolicy": {
+          "initialInterval": "1s",
+          "backoffCoefficient": 2,
+          "maximumInterval": "30s"
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "36",
+      "eventTime": "2126-11-30T10:56:55.226Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "35",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "37",
+      "eventTime": "2126-11-30T10:56:55.226Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_COMPLETED",
+      "activityTaskCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "YmluYXJ5L251bGw="
+              }
+            }
+          ]
+        },
+        "scheduledEventId": "35",
+        "startedEventId": "36",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25"
+      }
+    },
+    {
+      "eventId": "38",
+      "eventTime": "2126-11-30T10:56:55.226Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "purchase"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "39",
+      "eventTime": "2126-11-30T10:56:55.226Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "38",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "historySizeBytes": "4966"
+      }
+    },
+    {
+      "eventId": "40",
+      "eventTime": "2126-11-30T10:56:55.228Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "38",
+        "identity": "roadrunner:purchase:23873b69-cea5-4ac1-9828-bf55f3307c25",
+        "binaryChecksum": "47fe263b7bfe74d185a898c106d9e0c0",
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "41",
+      "eventTime": "2126-11-30T10:56:55.228Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED",
+      "workflowExecutionCompletedEventAttributes": {
+        "result": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "ImNhbmNlbGxlZCI="
+            }
+          ]
+        },
+        "workflowTaskCompletedEventId": "39"
+      }
+    }
+  ]
+}

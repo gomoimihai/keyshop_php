@@ -1,6 +1,6 @@
 # Plan
 
-Status: **phase 4 done**, waiting for "next".
+Status: **phase 5 done**, waiting for "next".
 
 ## Versions
 
@@ -87,8 +87,8 @@ told "out of stock" although the key becomes free a moment later. We never overs
 | Create order | Cancel order | 5 s | 5 attempts, 0.5 s doubling, max 10 s |
 | Reserve key | Release key | 5 s | Same. Out of stock is not retryable |
 | Charge buyer | Refund | 10 s (HTTP timeout 3 s) | 5 attempts, 1 s doubling, max 10 s. Declined is not retryable |
-| Reveal key and complete | None, irreversible | 5 s | Unlimited, max 30 s between tries |
-| All compensations | | As their step | Unlimited, max 30 s between tries |
+| Reveal key and complete | None, irreversible | 10 s | Unlimited, max 30 s between tries |
+| All compensations | | 10 s | Unlimited, max 30 s between tries |
 
 - Completing is the point of no return. After the charge succeeds we go forward until it
   works, so it is neither limited nor compensated.
@@ -214,7 +214,7 @@ being undone.
 
 | Risk | Plan |
 |---|---|
-| Temporal's time-skipping test server does not run on Alpine (confirmed) | Run it in a small Debian container, used only by tests. Not tried yet |
+| Temporal's time-skipping test server does not run on Alpine (confirmed) | Run it in a small Debian container, used only by tests. Works |
 | Worker state leaks between activities (long-lived process) | Reset Doctrine's entity manager after each activity |
 | RoadRunner's health endpoint may not reflect the Temporal connection | Verify early in phase 6. Fallback: ask Temporal for active pollers, which reacts more slowly |
 | The full stack needs memory on an 8 GB Docker VM | Set memory limits per container |

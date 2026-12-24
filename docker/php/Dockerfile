@@ -10,6 +10,8 @@ RUN apk add --no-cache \
     && ln -sf /usr/bin/php85 /usr/bin/php
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+# RoadRunner is a Go program that connects to Temporal and passes the work to PHP processes.
+COPY --from=ghcr.io/roadrunner-server/roadrunner:3.5.1 /usr/bin/rr /usr/local/bin/rr
 COPY php.ini /etc/php85/conf.d/99-keyshop.ini
 COPY www.conf /etc/php85/php-fpm.d/www.conf
 

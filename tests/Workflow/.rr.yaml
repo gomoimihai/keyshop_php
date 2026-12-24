@@ -1,0 +1,19 @@
+version: "3"
+
+rpc:
+  listen: tcp://127.0.0.1:6101
+
+server:
+  # Relative to this file: RoadRunner changes to its folder first.
+  command: php worker.php
+  relay: pipes
+
+temporal:
+  address: ${TEMPORAL_ADDRESS}
+  activities:
+    num_workers: 2
+
+logs:
+  level: info
+  output: stderr
+  err_output: stderr

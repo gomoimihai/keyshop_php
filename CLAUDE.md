@@ -47,6 +47,12 @@ the phase shown. They run inside the `api` container, so start the stack first w
 Limit memory and parallelism in Docker builds: do not compile `ext-grpc` from source
 (see `PLAN.md`, "Versions").
 
+After changing PHP code that the worker runs, restart it: `docker compose restart worker`. Unlike
+FPM, it keeps the old code in memory. Temporal's web UI is on `localhost:8233`.
+
+Pass `CarbonInterval::milliseconds(...)` to Temporal only with `->cascade()`: SDK 2.22 otherwise
+counts everything above a second twice.
+
 The fake payment provider listens on `localhost:8081`. Change its behaviour with
 `curl -X PUT localhost:8081/config -d '{"rates":{"declined":100}}'`. Outcomes: `success`,
 `declined`, `error`, `slow`, `chargedTimeout`. The rates must add up to 100.
@@ -73,6 +79,7 @@ The fake payment provider listens on `localhost:8081`. Change its behaviour with
 - The order ID is the workflow ID and the payment idempotency key.
 - Register each compensation before its step. Compensations run in reverse order.
 - Every activity and compensation is idempotent, and safe if its step never ran, or runs late.
+- Compensations and the final step retry on every error, without limit. Normal steps do not.
 - Every activity has explicit timeouts and an explicit retry policy.
 - A declined card is not retryable, and does not count as a circuit breaker failure.
 

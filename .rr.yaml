@@ -1,0 +1,20 @@
+version: "3"
+
+rpc:
+  listen: tcp://127.0.0.1:6001
+
+server:
+  command: php bin/console app:temporal-worker --quiet
+  relay: pipes
+
+temporal:
+  address: ${TEMPORAL_ADDRESS:-temporal:7233}
+  activities:
+    # Each PHP process runs one activity at a time.
+    num_workers: 4
+
+logs:
+  mode: production
+  level: info
+  output: stderr
+  err_output: stderr
